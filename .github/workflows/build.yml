@@ -78,11 +78,14 @@ jobs:
         run: |
           $setup = "desktop/electron/dist/ProStage-Timer-Setup-$env:VER.exe"
           $dir = "$env:RUNNER_TEMP\prostage-inst"
-          $i = Start-Process $setup -ArgumentList "/S", "/D=$dir" -PassThru
-          $i.WaitForExit(240000) | Out-Null
-          "Установщик: код выхода $($i.ExitCode)"
           $exe = "$dir\ProStage-Timer.exe"
-          for ($k = 0; $k -lt 90 -and -not (Test-Path $exe); $k++) { Start-Sleep 2 }
+          # до трёх попыток: на серверах GitHub установщик изредка падает при старте (0xC0000005)
+          for ($try = 1; $try -le 3 -and -not (Test-Path $exe); $try++) {
+            $i = Start-Process $setup -ArgumentList "/S", "/D=$dir" -PassThru
+            $i.WaitForExit(240000) | Out-Null
+            "Установщик, попытка ${try}: код выхода $($i.ExitCode)"
+            for ($k = 0; $k -lt 45 -and -not (Test-Path $exe); $k++) { Start-Sleep 2 }
+          }
           if (-not (Test-Path $exe)) { $f = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter ProStage-Timer.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($f) { $exe = $f.FullName } }
           "Программа: $exe (есть: $(Test-Path $exe))"
           Start-Sleep 3
