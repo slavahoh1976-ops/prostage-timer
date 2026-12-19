@@ -112,7 +112,7 @@ function createMain() {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: "deny" };
   });
-  main.on("closed", () => { closeOutput(); main = null; app.quit(); });
+  main.on("closed", () => { closeOutput(); ndiStop(); main = null; app.quit(); });
   main.loadFile(INDEX);
   if (process.env.PS_SELFTEST) selftest(process.env.PS_SELFTEST);
 }
@@ -149,13 +149,89 @@ function selftest(dir) {
       rep.outputShowsPanel = out ? await js(out, "getComputedStyle(document.getElementById('app-shell')).display !== 'none'") : null;
       rep.closeBtnShown = await js(main, "!document.getElementById('btn-close-output').hidden");
       rep.updateKind = updateKind();
+      if (process.platform === "win32") {
+        await js(main, "state.ndi.enabled = true; state.ndi.width = 1280; state.ndi.height = 720; broadcastState(); ndiPush(); true");
+        await wait(5000);
+        rep.ndi = ndiStatus();
+        await js(main, "state.ndi.enabled = false; broadcastState(); ndiPush(); true");
+      }
       // отсчёт идёт, выход стоит ровно по дисплею, показывает время (а не пульт)
-      rep.ok = rep.native === true && /^\d\d:\d\d$/.test(rep.preview) && rep.outputOnDisplay && rep.outputShowsPanel === false && /^\d\d:\d\d$/.test(rep.outputDigits);
+      rep.ok = rep.native === true && /^\d\d:\d\d$/.test(rep.preview) && rep.outputOnDisplay && rep.outputShowsPanel === false && /^\d\d:\d\d$/.test(rep.outputDigits)
+        && (process.platform !== "win32" || !!(rep.ndi && rep.ndi.frames > 0));
       closeOutput();
     } catch (e) { rep.error = String(e && e.stack || e); }
     done();
   });
 }
+
+// ---- NDI (Windows): окно выхода рисуется в память (offscreen) в разрешении потока, кадры BGRA уходят в NDI.
+// Модуль — grandiose (NDI SDK 6), лежит в native/ndi; нет модуля — NDI недоступен, программа работает дальше.
+const ndi = { M: null, loadErr: "", sender: null, win: null, cfg: null, last: null, busy: false, frames: 0, timer: null, sendErr: "" };
+function loadNdiMod() {
+  if (ndi.M || ndi.loadErr) return ndi.M;
+  if (process.platform !== "win32") { ndi.loadErr = "NDI пока есть только в версии для Windows"; return null; }
+  try { ndi.M = require(path.join(__dirname, "native", "ndi", "index.js")); }
+  catch (e) { ndi.loadErr = "модуль NDI не загрузился: " + (e && e.message || e); }
+  return ndi.M;
+}
+async function ndiStop() {
+  clearInterval(ndi.timer); ndi.timer = null;
+  if (ndi.win && !ndi.win.isDestroyed()) ndi.win.destroy();
+  ndi.win = null; ndi.last = null; ndi.cfg = null; ndi.busy = false;
+  const s = ndi.sender; ndi.sender = null;
+  if (s && s.destroy) { try { await s.destroy(); } catch (e) { /* уже закрыт */ } }
+}
+async function ndiStart(cfg) {
+  const M = loadNdiMod();
+  if (!M) throw new Error(ndi.loadErr);
+  ndi.frames = 0; ndi.sendErr = "";
+  ndi.sender = await M.send({ name: cfg.name, clockVideo: false, clockAudio: false });
+  ndi.cfg = cfg;
+  const win = new BrowserWindow({
+    show: false, width: cfg.width, height: cfg.height, useContentSize: true, frame: false,
+    transparent: cfg.alpha, backgroundColor: cfg.alpha ? "#00000000" : "#000000",
+    enableLargerThanScreen: true, skipTaskbar: true,
+    webPreferences: { offscreen: true, preload: PRELOAD, contextIsolation: false, nodeIntegration: false, sandbox: false, spellcheck: false, backgroundThrottling: false }
+  });
+  ndi.win = win;
+  win.webContents.on("paint", (e, dirty, img) => { ndi.last = img; });
+  win.webContents.once("did-finish-load", () => { try { win.webContents.setFrameRate(cfg.fps); } catch (e) { /* нет */ } });
+  win.loadFile(INDEX, { query: { output: "1", ndi: "1", alpha: cfg.alpha ? "1" : "0" } });
+  const fourCC = cfg.alpha ? M.FOURCC_BGRA : M.FOURCC_BGRX;
+  ndi.timer = setInterval(() => {
+    const s = ndi.sender; let img = ndi.last;
+    if (!img || !s || ndi.busy) return;
+    let sz = img.getSize();
+    if (sz.width !== cfg.width || sz.height !== cfg.height) { img = img.resize({ width: cfg.width, height: cfg.height, quality: "good" }); sz = img.getSize(); }
+    const buf = img.toBitmap(); // BGRA
+    ndi.busy = true;
+    s.video({ xres: sz.width, yres: sz.height, frameRateN: cfg.fps * 1000, frameRateD: 1000, fourCC, pictureAspectRatio: sz.width / sz.height,
+      frameFormatType: M.FORMAT_TYPE_PROGRESSIVE, lineStrideBytes: sz.width * 4, data: buf })
+      .then(() => { ndi.frames++; ndi.busy = false; }, (e) => { ndi.sendErr = String(e && e.message || e); ndi.busy = false; });
+  }, Math.round(1000 / cfg.fps));
+}
+function ndiStatus() {
+  let conn = -1;
+  try { if (ndi.sender && ndi.sender.connections) conn = ndi.sender.connections(); } catch (e) { /* нет */ }
+  const available = !!loadNdiMod();
+  return { available, on: !!ndi.sender, frames: ndi.frames, conn, err: ndi.sendErr || (available ? "" : ndi.loadErr) };
+}
+ipcMain.handle("ps-ndi", async (e, c) => {
+  if (!c) { await ndiStop(); return ndiStatus(); }
+  const cfg = {
+    name: String(c.name || "ProStage Timer").trim().slice(0, 60) || "ProStage Timer",
+    width: Math.max(320, Math.min(3840, c.width | 0 || 1920)) & ~1,
+    height: Math.max(240, Math.min(2160, c.height | 0 || 1080)) & ~1,
+    fps: Math.max(5, Math.min(60, c.fps | 0 || 30)),
+    alpha: !!c.alpha
+  };
+  if (ndi.sender && JSON.stringify(ndi.cfg) === JSON.stringify(cfg)) return ndiStatus();
+  await ndiStop();
+  try { await ndiStart(cfg); }
+  catch (err) { await ndiStop(); throw err; }
+  return ndiStatus();
+});
+ipcMain.handle("ps-ndi-stats", () => ndiStatus());
 
 ipcMain.handle("ps-displays", () => displaysForPage());
 ipcMain.on("ps-output-open", (e, b) => openOutput(b && b.width ? { x: b.x | 0, y: b.y | 0, width: b.width | 0, height: b.height | 0 } : null));

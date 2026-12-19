@@ -25,6 +25,8 @@ window.PS_NATIVE = {
   openOutput: (b) => ipcRenderer.send("ps-output-open", b ? { x: b.x | 0, y: b.y | 0, width: b.width | 0, height: b.height | 0 } : null),
   closeOutput: () => ipcRenderer.send("ps-output-close"),
   onOutputState: (fn) => { ipcRenderer.removeAllListeners("ps-output-state"); ipcRenderer.on("ps-output-state", (e, open) => fn(!!open)); },
+  ndi: (cfg) => ipcRenderer.invoke("ps-ndi", cfg ? { name: String(cfg.name || ""), width: cfg.width | 0, height: cfg.height | 0, fps: cfg.fps | 0, alpha: !!cfg.alpha } : null),
+  ndiStats: () => ipcRenderer.invoke("ps-ndi-stats"),
   updateKind: () => ipcRenderer.invoke("ps-update-kind"),
   update: (u) => ipcRenderer.invoke("ps-update", { url: String(u.url), name: String(u.name), sha256: String(u.sha256 || "") }),
   onUpdateProgress: (fn) => { ipcRenderer.removeAllListeners("ps-update-progress"); ipcRenderer.on("ps-update-progress", (e, p) => fn(p)); }

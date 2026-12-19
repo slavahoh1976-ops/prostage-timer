@@ -300,12 +300,6 @@
           <span>Текущий экран в видеовыход</span>
         </button>
 
-        <button onclick="downloadStandaloneHtml()" class="inline-flex items-center gap-2 bg-[#172136] hover:bg-[#1f2d4a] border border-blue-500/30 text-blue-300 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path>
-          </svg>
-          <span>Скачать .HTML</span>
-        </button>
       </div>
     </div>
   </header>
@@ -347,6 +341,7 @@
             <option value="down">Обратный отсчёт (Таймер)</option>
             <option value="up">Прямой отсчёт (Секундомер)</option>
             <option value="clock">Текущее системное время (Часы)</option>
+            <option value="newyear">До Нового года 🎄</option>
           </select>
         </div>
 
@@ -398,8 +393,17 @@
           </div>
         </div>
 
+        <!-- Новый год -->
+        <div id="block-newyear" class="hidden flex-col gap-2 bg-[#0b101b]/70 border border-slate-800/90 rounded-lg p-2.5">
+          <div id="ny-info" class="text-xs text-slate-300">Отсчёт до 1 января по часам компьютера</div>
+          <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
+            <input type="checkbox" id="cfg-ny-decor" checked onchange="syncFromInputs()">
+            <span>Новогоднее оформление: снег, гирлянда, салют</span>
+          </label>
+        </div>
+
         <!-- Быстрые пресеты времени -->
-        <div class="flex flex-col gap-1">
+        <div id="block-presets" class="flex flex-col gap-1">
           <span id="lbl-presets-hint" class="text-[11px] text-slate-500">Быстрая установка длительности:</span>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="setQuickMinutes(0)" id="btn-preset-zero" class="hidden px-2.5 py-1 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-800 rounded-md text-blue-300 transition cursor-pointer">00:00:00</button>
@@ -414,7 +418,7 @@
         </div>
 
         <!-- Транспорт -->
-        <div class="grid grid-cols-[1.4fr_1fr_1fr] gap-2">
+        <div id="block-transport" class="grid grid-cols-[1.4fr_1fr_1fr] gap-2">
           <button id="btn-play-pause" onclick="toggleTimer()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
             ▶ Старт
           </button>
@@ -427,7 +431,7 @@
         </div>
 
         <!-- Подстройка на лету -->
-        <div class="grid grid-cols-4 gap-1.5">
+        <div id="block-adjust" class="grid grid-cols-4 gap-1.5">
           <button onclick="adjustSeconds(-60)" class="py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-800 rounded-md text-slate-300 transition cursor-pointer">-1 мин</button>
           <button onclick="adjustSeconds(-10)" class="py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-800 rounded-md text-slate-300 transition cursor-pointer">-10 сек</button>
           <button onclick="adjustSeconds(10)" class="py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-800 rounded-md text-slate-300 transition cursor-pointer">+10 сек</button>
@@ -596,6 +600,34 @@
               <input type="range" id="cfg-glow" min="0" max="60" step="2" value="0" oninput="syncFromInputs()">
             </div>
           </div>
+        </div>
+
+        <!-- Блок: КРУГЛЫЕ ЧАСЫ ЗА ЦИФРАМИ -->
+        <div class="bg-[#131b2b] border border-slate-800 rounded-xl p-4 flex flex-col gap-4">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-blue-400">
+            КРУГЛЫЕ ЧАСЫ ЗА ЦИФРАМИ
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-slate-400">Вид часов</label>
+              <select id="cfg-dial" onchange="syncFromInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+                <option value="none">Без часов</option>
+                <option value="dots">Студийные — 60 точек</option>
+                <option value="ring">Кольцо секунд</option>
+                <option value="classic">Циферблат со стрелкой</option>
+                <option value="minimal">Минимал — бегущая точка</option>
+                <option value="neon">Неоновые деления</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-400">Размер часов</span>
+                <span id="val-dial-scale" class="font-bold text-slate-200 font-mono">110%</span>
+              </div>
+              <input type="range" id="cfg-dial-scale" min="70" max="200" step="5" value="110" oninput="syncFromInputs()">
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Секунды бегут по кругу: в обратном отсчёте — сколько осталось в текущей минуте, в часах и секундомере — текущие. Цвет меняется вместе с зоной.</p>
         </div>
 
         <!-- Блок 3: РАЗМЕР И ПОЗИЦИЯ НА ЭКРАНЕ -->
@@ -857,8 +889,8 @@
             <span id="ndi-status-badge" class="text-slate-400">ВЫКЛЮЧЕНО</span>
           </div>
 
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Параметры NDI-потока сохраняются в профиле приложения. Для прямой передачи кадров из браузера по локальной сети используется локальный NDI-мост / виртуальный приёмник или нативная сборка PySide6 с NDI SDK.
+          <p id="ndi-note" class="text-xs text-slate-400 leading-relaxed">
+            Поток NDI с экрана видеовыхода — его видят OBS, vMix, Resolume и другие программы в локальной сети. Работает в программе для Windows.
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -882,6 +914,11 @@
               <input type="number" id="cfg-ndi-h" min="240" max="2160" value="1080" oninput="syncNdiInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-white">
             </div>
           </div>
+
+          <label class="bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer select-none">
+            <input type="checkbox" id="cfg-ndi-alpha" onchange="syncNdiInputs()">
+            <span>Прозрачный фон (альфа-канал) — цифры без фона поверх картинки в vMix / OBS</span>
+          </label>
 
           <div class="flex flex-wrap gap-2">
             <button onclick="applyNdiPreset(1280, 720, 30)" class="px-3 py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition cursor-pointer">720p30</button>
@@ -909,9 +946,13 @@ const STORAGE_KEY = 'prostage_timer_v3_built_state';
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('prostage_timer_v3_built_bc') : null;
 const isOutputWindow = new URLSearchParams(window.location.search).get('output') === '1';
 // Версия программы — совпадает с файлом VERSION в репозитории (сборка проверяет)
-const PS_VERSION = "3.1.0", PS_REPO = "slavahoh1976-ops/prostage-timer";
+const PS_VERSION = "3.2.0", PS_REPO = "slavahoh1976-ops/prostage-timer";
 // Настольная версия (Windows / Mac): оболочка даёт мост PS_NATIVE — дисплеи, окно выхода, обновление
 const NATIVE = !!(window.PS_NATIVE);
+// Кадр для NDI: окно выхода, которое оболочка рисует в память. alpha=1 — прозрачный фон.
+const QS = new URLSearchParams(window.location.search);
+const isNdiFrame = QS.get('ndi') === '1';
+const ndiAlpha = isNdiFrame && QS.get('alpha') === '1';
 
 const DEFAULT_STATE = {
   mode: 'down',
@@ -928,7 +969,8 @@ const DEFAULT_STATE = {
     sourceName: 'ProStage Timer',
     width: 1920,
     height: 1080,
-    fps: 30
+    fps: 30,
+    alpha: false
   },
   schedule: {
     enabled: false,
@@ -974,7 +1016,11 @@ const DEFAULT_STATE = {
     titlePos: 'top',
     progress: true,
     blinkEnd: true,
-    endAction: 'overtime',
+    endAction: 'stop',
+    nyDecor: true,
+    dial: 'none',
+    dialScale: 110,
+    rev: 2,
     endText: 'ВРЕМЯ ВЫШЛО',
     beep: false,
     message: ''
@@ -986,6 +1032,7 @@ let miniStage = null;
 let fullStage = null;
 let detectedScreens = [];
 let cursorHideTimeout = null;
+let nyBeepYear = 0;
 
 function pad2(n) {
   return String(Math.floor(Math.abs(n))).padStart(2, '0');
@@ -1003,6 +1050,12 @@ function loadState() {
         schedule: { ...DEFAULT_STATE.schedule, ...(parsed.schedule || {}) },
         settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
       };
+      // 3.2.0: по умолчанию в конце обратного отсчёта — стоп на нулях и мигание (один раз для старых настроек)
+      if (!parsed.settings || (parsed.settings.rev || 1) < 2) {
+        state.settings.endAction = 'stop';
+        state.settings.blinkEnd = true;
+        state.settings.rev = 2;
+      }
     }
   } catch (e) {
     console.warn('Ошибка чтения состояния:', e);
@@ -1053,6 +1106,13 @@ function createStageDOM(hostEl, isMini) {
   titleTop.style.marginBottom = '0.28em';
   titleTop.style.textTransform = 'uppercase';
 
+  const days = document.createElement('div');
+  days.style.fontWeight = '800';
+  days.style.lineHeight = '1';
+  days.style.letterSpacing = '0.04em';
+  days.style.marginBottom = '0.1em';
+  days.style.display = 'none';
+
   const digits = document.createElement('div');
   digits.className = 'stage-digits';
 
@@ -1076,6 +1136,7 @@ function createStageDOM(hostEl, isMini) {
   progWrap.appendChild(progFill);
 
   box.appendChild(titleTop);
+  box.appendChild(days);
   box.appendChild(digits);
   box.appendChild(titleBottom);
   box.appendChild(progWrap);
@@ -1095,11 +1156,19 @@ function createStageDOM(hostEl, isMini) {
   banner.style.zIndex = '20';
   banner.style.display = 'none';
 
+  // снег / гирлянда / салют и круглые часы — под цифрами
+  const fx = document.createElement('canvas');
+  fx.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none';
+  const dial = document.createElement('canvas');
+  dial.style.cssText = 'position:absolute;pointer-events:none;z-index:0;display:none';
+  box.style.zIndex = '1';
+  container.appendChild(fx);
+  container.appendChild(dial);
   container.appendChild(box);
   container.appendChild(banner);
   hostEl.appendChild(container);
 
-  return { container, box, titleTop, digits, titleBottom, progWrap, progFill, banner, isMini };
+  return { container, box, titleTop, days, digits, titleBottom, progWrap, progFill, banner, fx, dial, isMini };
 }
 
 function onFontPresetChanged() {
@@ -1113,6 +1182,7 @@ function syncControlsFromState() {
   const s = state.settings;
   const isUp = state.mode === 'up';
   const isClock = state.mode === 'clock';
+  const isNY = state.mode === 'newyear';
 
   document.getElementById('ctrl-mode').value = state.mode;
 
@@ -1125,12 +1195,23 @@ function syncControlsFromState() {
   const modeTag = document.getElementById('preview-mode-tag');
 
   if (modeTag) {
-    modeTag.textContent = isClock ? 'ЧАСЫ' : (isUp ? 'ПРЯМОЙ ОТСЧЁТ' : 'ОБРАТНЫЙ ОТСЧЁТ');
+    modeTag.textContent = isNY ? 'НОВЫЙ ГОД' : isClock ? 'ЧАСЫ' : (isUp ? 'ПРЯМОЙ ОТСЧЁТ' : 'ОБРАТНЫЙ ОТСЧЁТ');
   }
 
-  if (isClock) {
+  const nyBlock = document.getElementById('block-newyear');
+  if (nyBlock) {
+    nyBlock.classList.toggle('hidden', !isNY);
+    nyBlock.classList.toggle('flex', isNY);
+    document.getElementById('ny-info').textContent = 'Отсчёт до 1 января ' + (new Date().getFullYear() + 1) + ' по часам компьютера';
+  }
+  ['block-presets', 'block-transport', 'block-adjust'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', isNY || isClock);
+  });
+  if (isClock || isNY) {
     primaryBlock.classList.add('hidden');
     targetBlock.classList.add('hidden');
+    targetBlock.classList.remove('flex');
   } else {
     primaryBlock.classList.remove('hidden');
     if (isUp) {
@@ -1248,6 +1329,10 @@ function syncControlsFromState() {
   document.getElementById('cfg-blink-end').checked = s.blinkEnd;
   document.getElementById('cfg-end-action').value = s.endAction;
   document.getElementById('cfg-end-text').value = s.endText;
+  document.getElementById('cfg-ny-decor').checked = s.nyDecor !== false;
+  document.getElementById('cfg-dial').value = s.dial || 'none';
+  document.getElementById('cfg-dial-scale').value = s.dialScale || 110;
+  document.getElementById('val-dial-scale').textContent = (s.dialScale || 110) + '%';
   document.getElementById('cfg-beep').checked = s.beep;
 
   document.getElementById('sched-h').value = state.schedule.h;
@@ -1267,19 +1352,9 @@ function syncControlsFromState() {
   const ndiHEl = document.getElementById('cfg-ndi-h');
   if (ndiHEl) ndiHEl.value = ndiCfg.height || 1080;
 
-  const ndiBadge = document.getElementById('ndi-status-badge');
-  const ndiBtn = document.getElementById('btn-ndi-toggle');
-  if (ndiBadge && ndiBtn) {
-    if (ndiCfg.enabled) {
-      ndiBadge.textContent = `АКТИВЕН (${ndiCfg.sourceName || 'ProStage Timer'})`;
-      ndiBadge.className = 'text-emerald-400';
-      ndiBtn.textContent = '⏹ Выключить NDI-режим';
-    } else {
-      ndiBadge.textContent = 'ВЫКЛЮЧЕНО';
-      ndiBadge.className = 'text-slate-400';
-      ndiBtn.textContent = '📡 Включить NDI-режим';
-    }
-  }
+  const ndiAlphaEl = document.getElementById('cfg-ndi-alpha');
+  if (ndiAlphaEl) ndiAlphaEl.checked = !!ndiCfg.alpha;
+  ndiUi();
 
   const monSel = document.getElementById('cfg-monitor-select');
   if (monSel) {
@@ -1361,6 +1436,9 @@ function syncFromInputs() {
   s.blinkEnd = document.getElementById('cfg-blink-end').checked;
   s.endAction = document.getElementById('cfg-end-action').value;
   s.endText = document.getElementById('cfg-end-text').value;
+  s.nyDecor = document.getElementById('cfg-ny-decor').checked;
+  s.dial = document.getElementById('cfg-dial').value;
+  s.dialScale = parseInt(document.getElementById('cfg-dial-scale').value, 10) || 110;
   s.beep = document.getElementById('cfg-beep').checked;
 
   state.schedule.showWaitOnScreen = document.getElementById('cfg-sched-show-wait').checked;
@@ -1526,7 +1604,7 @@ function updateMonitorSelectOptions() {
     const id = scr.id || `screen_${idx}`;
     opt.value = id;
     const primaryTag = scr.isPrimary ? ' (Основной)' : '';
-    const resTag = (scr.width && scr.height) ? ` ${scr.width}×${scr.height}` : '';
+    const resTag = (scr.pxWidth && scr.pxHeight) ? ` ${scr.pxWidth}×${scr.pxHeight}` : ((scr.width && scr.height) ? ` ${scr.width}×${scr.height}` : '');
     opt.textContent = `Монитор ${idx + 1}${primaryTag}${resTag}`;
     sel.appendChild(opt);
   });
@@ -1555,6 +1633,9 @@ async function refreshMonitorsList() {
         top: s.top || 0,
         width: s.width || window.screen.width,
         height: s.height || window.screen.height,
+        // в списке — реальные пиксели монитора: Windows отдаёт размер с учётом масштаба (150% → 4K выглядит как 2560×1440)
+        pxWidth: Math.round((s.width || window.screen.width) * (s.devicePixelRatio || 1)),
+        pxHeight: Math.round((s.height || window.screen.height) * (s.devicePixelRatio || 1)),
         isPrimary: Boolean(s.isPrimary)
       }));
       updateMonitorSelectOptions();
@@ -1570,6 +1651,8 @@ async function refreshMonitorsList() {
     top: 0,
     width: window.screen.width || 1920,
     height: window.screen.height || 1080,
+    pxWidth: Math.round((window.screen.width || 1920) * (window.devicePixelRatio || 1)),
+    pxHeight: Math.round((window.screen.height || 1080) * (window.devicePixelRatio || 1)),
     isPrimary: true
   }];
   updateMonitorSelectOptions();
@@ -1673,8 +1756,10 @@ function syncNdiInputs() {
   state.ndi.fps = Math.max(5, Math.min(60, parseInt(document.getElementById('cfg-ndi-fps').value, 10) || 30));
   state.ndi.width = Math.max(320, Math.min(3840, parseInt(document.getElementById('cfg-ndi-w').value, 10) || 1920));
   state.ndi.height = Math.max(240, Math.min(2160, parseInt(document.getElementById('cfg-ndi-h').value, 10) || 1080));
+  state.ndi.alpha = document.getElementById('cfg-ndi-alpha').checked;
   syncControlsFromState();
   broadcastState();
+  ndiPush(true);
 }
 
 function applyNdiPreset(w, h, fps) {
@@ -1684,13 +1769,52 @@ function applyNdiPreset(w, h, fps) {
   state.ndi.fps = fps;
   syncControlsFromState();
   broadcastState();
+  ndiPush();
 }
 
 function toggleNdiMode() {
   if (!state.ndi) state.ndi = { ...DEFAULT_STATE.ndi };
+  if (!NATIVE) {
+    state.ndi.enabled = false;
+    syncControlsFromState();
+    psDialog('NDI — в программе для Windows', 'Браузер не умеет отдавать поток NDI. Скачайте ProStage Timer для Windows — там NDI включается этой же кнопкой.', 'Скачать', 'Закрыть')
+      .then(ok => { if (ok) window.open('https://slavahoh1976-ops.github.io/prostage-timer/download/', '_blank'); });
+    return;
+  }
   state.ndi.enabled = !state.ndi.enabled;
   syncControlsFromState();
   broadcastState();
+  ndiPush();
+}
+
+// NDI: пульт передаёт оболочке настройки потока, оболочка рисует выход в память и отправляет кадры
+let ndiStats = null, ndiPushTimer = null;
+function ndiPush(debounce) {
+  if (!NATIVE || isOutputWindow) return;
+  clearTimeout(ndiPushTimer);
+  ndiPushTimer = setTimeout(() => {
+    const n = state.ndi || DEFAULT_STATE.ndi;
+    window.PS_NATIVE.ndi(n.enabled ? { name: n.sourceName, width: n.width, height: n.height, fps: n.fps, alpha: !!n.alpha } : null)
+      .then(st => { ndiStats = st; ndiUi(); })
+      .catch(e => { ndiStats = { on: false, err: String(e && e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') }; ndiUi(); psToast('NDI: ' + ndiStats.err, true); });
+  }, debounce ? 500 : 0);
+}
+function ndiUi() {
+  const badge = document.getElementById('ndi-status-badge'), btn = document.getElementById('btn-ndi-toggle'), note = document.getElementById('ndi-note');
+  if (!badge || !btn) return;
+  const n = state.ndi || DEFAULT_STATE.ndi, st = ndiStats;
+  let text = 'ВЫКЛЮЧЕНО', cls = 'text-slate-400';
+  if (!NATIVE) { text = 'ТОЛЬКО В ПРОГРАММЕ ДЛЯ WINDOWS'; }
+  else if (st && st.available === false) { text = 'НЕДОСТУПНО'; cls = 'text-amber-300'; }
+  else if (n.enabled && st && st.err) { text = 'ОШИБКА'; cls = 'text-amber-300'; }
+  else if (n.enabled && st && st.on) { text = 'В ЭФИРЕ · ' + n.width + '×' + n.height + ' · ' + n.fps + ' FPS · получателей: ' + Math.max(0, st.conn); cls = 'text-emerald-400'; }
+  else if (n.enabled) { text = 'ЗАПУСК…'; cls = 'text-amber-300'; }
+  badge.textContent = text; badge.className = cls;
+  btn.textContent = n.enabled && NATIVE ? '⏹ Выключить NDI' : '📡 Включить NDI';
+  if (note) {
+    note.textContent = (st && st.err) ? 'NDI: ' + st.err
+      : 'Поток NDI с экрана видеовыхода — его видят OBS, vMix, Resolume и другие программы в локальной сети.' + (NATIVE ? '' : ' Работает в программе для Windows.');
+  }
 }
 
 function playBeepSound() {
@@ -1750,16 +1874,44 @@ function computeDisplayData(nowMs) {
   let progressPct = 100;
   let shouldBlink = false;
   let customTitle = s.title;
+  let dialSec = 0, dialDown = true, daysText = '', festive = '';
 
   if (state.schedule.enabled && state.schedule.targetTimestamp && state.schedule.showWaitOnScreen && !state.running) {
     const waitMs = Math.max(0, state.schedule.targetTimestamp - nowMs);
     const fmtWait = formatTimeParts(waitMs + 999, '-', true);
+    dialSec = (waitMs % 60000) / 1000;
     mainText = fmtWait.main;
     msText = '';
     color = s.warnColor;
     progressPct = 100;
     if (!customTitle.trim()) {
       customTitle = `СТАРТ В ${pad2(state.schedule.h)}:${pad2(state.schedule.m)}:${pad2(state.schedule.s)}`;
+    }
+  } else if (state.mode === 'newyear') {
+    const d = new Date(nowMs), y = d.getFullYear();
+    const sinceNY = nowMs - new Date(y, 0, 1).getTime();
+    if (sinceNY >= 0 && sinceNY < NY_PARTY_MS) {
+      // первые полчаса года — поздравление и салют
+      mainText = 'С НОВЫМ ГОДОМ!';
+      customTitle = String(y);
+      color = s.nyDecor !== false ? '#ffd76a' : s.fg;
+      progressPct = 100;
+      festive = 'party';
+      dialSec = 0;
+    } else {
+      const target = new Date(y + 1, 0, 1).getTime();
+      const rem = Math.max(0, target - nowMs);
+      const tot = Math.ceil(rem / 1000);
+      const dd = Math.floor(tot / 86400), hh = Math.floor((tot % 86400) / 3600), mm = Math.floor((tot % 3600) / 60), ss = tot % 60;
+      mainText = `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+      daysText = dd > 0 ? dd + ' ' + ruDays(dd) : '';
+      if (!customTitle.trim()) customTitle = `ДО НОВОГО ${y + 1} ГОДА`;
+      color = tot <= 10 ? '#ff4d6d' : (s.nyDecor !== false ? '#ffd76a' : s.fg);
+      shouldBlink = false;
+      const yStart = new Date(y, 0, 1).getTime();
+      progressPct = Math.min(100, Math.max(0, (nowMs - yStart) / (target - yStart) * 100));
+      dialSec = (rem % 60000) / 1000;
+      festive = 'snow';
     }
   } else if (state.mode === 'clock') {
     const d = new Date(nowMs);
@@ -1771,9 +1923,13 @@ function computeDisplayData(nowMs) {
     if (s.msMode === 'tenths') msText = '.' + Math.floor(msVal / 100);
     else if (s.msMode === 'hundredths') msText = '.' + pad2(Math.floor(msVal / 10));
     progressPct = (d.getSeconds() / 60) * 100;
+    dialSec = d.getSeconds() + d.getMilliseconds() / 1000;
+    dialDown = false;
   } else if (state.mode === 'up') {
     const startOffsetMs = state.countUpStartMs || 0;
     const currentUpMs = Math.max(0, startOffsetMs + elapsed);
+    dialSec = (currentUpMs % 60000) / 1000;
+    dialDown = false;
     const targetMs = state.countUpTargetMs || 0;
 
     if (targetMs > 0 && targetMs > startOffsetMs) {
@@ -1814,6 +1970,9 @@ function computeDisplayData(nowMs) {
   } else {
     const remMs = state.initialMs - elapsed;
     const remSec = Math.ceil(remMs / 1000);
+    if (remMs > 0) dialSec = (remMs % 60000) / 1000;
+    else if (s.endAction === 'overtime') { dialSec = (Math.abs(remMs) % 60000) / 1000; dialDown = false; }
+    else dialSec = 0;
 
     if (remMs > 0) {
       const displayMs = s.msMode === 'off' ? (Math.ceil(remMs / 1000) * 1000) : remMs;
@@ -1847,7 +2006,7 @@ function computeDisplayData(nowMs) {
     }
   }
 
-  return { mainText, msText, color, progressPct, shouldBlink, customTitle };
+  return { mainText, msText, color, progressPct, shouldBlink, customTitle, dialSec, dialDown, daysText, festive };
 }
 
 const digitWidthCache = {};
@@ -1893,7 +2052,15 @@ function renderStage(stageObj, data, nowMs) {
   const hostW = Math.round(stageObj.container.clientWidth || (isMini ? 320 : window.innerWidth));
   const unitPx = hostW / 100;
 
-  stageObj.container.style.backgroundColor = s.bg;
+  const festiveOn = !!(data.festive && s.nyDecor !== false);
+  const bgKey = (ndiAlpha && !isMini) ? 'alpha' : (festiveOn ? 'ny' : 'c' + s.bg);
+  if (stageObj._bgKey !== bgKey) {
+    stageObj._bgKey = bgKey;
+    const cs = stageObj.container.style;
+    if (bgKey === 'alpha') { cs.background = 'transparent'; }
+    else if (bgKey === 'ny') { cs.background = 'radial-gradient(ellipse 95% 75% at 50% 115%, #21479a 0%, #0d1d4a 45%, #050a1e 100%)'; }
+    else { cs.background = ''; cs.backgroundColor = s.bg; }
+  }
 
   const scaleX = s.mirrorX ? -1 : 1;
   const scaleY = s.mirrorY ? -1 : 1;
@@ -1934,6 +2101,19 @@ function renderStage(stageObj, data, nowMs) {
     stageObj.digits.innerHTML = nextDigitsHtml;
     stageObj._lastDigitsHtml = nextDigitsHtml;
   }
+  // длинный текст (финальный текст, «С НОВЫМ ГОДОМ!») ужимается, чтобы влезть в ширину экрана
+  // с круглыми часами — цифры ещё и помещаются внутри круга высотой с экран
+  const hostH = stageObj.container.clientHeight || hostW * 9 / 16;
+  const dialOn = (s.dial || 'none') !== 'none';
+  const maxW = dialOn ? Math.min(hostW * 0.94, hostH * 0.96 * 0.8 * 110 / (s.dialScale || 110)) : hostW * 0.94;
+  const fitKey = nextDigitsHtml.length + '|' + shownMain + '|' + fontPx + '|' + hostW + '|' + hostH + '|' + maxW + '|' + fontFamily + '|' + s.weight + '|' + s.spacing;
+  if (stageObj._fitKey !== fitKey) {
+    stageObj._fitKey = fitKey;
+    const w = stageObj.digits.scrollWidth || 1;
+    stageObj._fit = w > maxW ? maxW / w : 1;
+    stageObj._digW = Math.min(w, maxW);
+  }
+  if (stageObj._fit < 1) stageObj.digits.style.fontSize = (fontPx * stageObj._fit) + 'px';
 
   const titlePx = Math.max(7, fontPx * 0.20);
   const hasTitle = Boolean(data.customTitle && data.customTitle.trim());
@@ -1988,6 +2168,190 @@ function renderStage(stageObj, data, nowMs) {
   } else {
     stageObj.banner.style.display = 'none';
   }
+
+  // дни до Нового года — строкой над цифрами
+  if (data.daysText) {
+    stageObj.days.style.display = 'block';
+    stageObj.days.style.fontFamily = fontFamily;
+    stageObj.days.style.fontSize = (fontPx * 0.42) + 'px';
+    stageObj.days.style.color = data.color;
+    stageObj.days.style.textShadow = stageObj.digits.style.textShadow;
+    if (stageObj.days.textContent !== data.daysText) stageObj.days.textContent = data.daysText;
+  } else if (stageObj.days.style.display !== 'none') {
+    stageObj.days.style.display = 'none';
+  }
+
+  drawFx(stageObj, festiveOn ? data.festive : '', nowMs, hostW, stageObj.container.clientHeight || hostW * 9 / 16);
+  drawDial(stageObj, data, s, stageObj._digW || fontPx * 3, hostW, stageObj.container.clientHeight || hostW * 9 / 16, xPct, yPct, scaleX, scaleY);
+}
+
+// ---------- Новый год: снег, гирлянда, салют ----------
+const NY_PARTY_MS = 30 * 60 * 1000;
+function ruDays(n) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return 'ДЕНЬ';
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'ДНЯ';
+  return 'ДНЕЙ';
+}
+const NY_COLORS = ['#ff3b5c', '#ffd23f', '#2ee68a', '#3fa7ff', '#ff8a3d', '#c77dff'];
+function fitCanvas(c, w, h) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  return dpr;
+}
+function drawFx(st, kind, now, W, H) {
+  const c = st.fx;
+  if (!kind) {
+    if (c.style.display !== 'none') { c.style.display = 'none'; st.snow = null; st.sparks = null; }
+    return;
+  }
+  c.style.display = 'block';
+  const dpr = fitCanvas(c, W, H), ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const dt = Math.min(0.05, Math.max(0, (now - (st.fxT || now)) / 1000));
+  st.fxT = now;
+  const u = Math.max(W, H) / 1000;
+  // снег — три слоя: дальний мелкий и медленный, ближний крупный
+  const want = Math.round(Math.min(320, Math.max(50, W * H / 7000)));
+  if (!st.snow || st.snowW !== W) {
+    st.snowW = W;
+    st.snow = Array.from({ length: want }, () => {
+      const z = Math.random();
+      return { x: Math.random() * W, y: Math.random() * H, z, r: (0.8 + z * 2.6) * u, v: (18 + z * 55) * u, ph: Math.random() * 6.28, sw: 8 + Math.random() * 22 };
+    });
+  }
+  for (const f of st.snow) {
+    f.y += f.v * dt;
+    f.x += Math.sin(now / 1000 * 0.9 + f.ph) * f.sw * u * dt;
+    if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+    if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
+    ctx.globalAlpha = 0.35 + f.z * 0.6;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // гирлянда — провисающий провод и лампочки, бегущие огни
+  const sag = H * 0.06, top = -H * 0.01, spans = Math.max(3, Math.round(W / (H * 0.55)));
+  const spanW = W / spans, bulbsPer = 6, br = Math.max(2.5, H * 0.011);
+  ctx.strokeStyle = 'rgba(20,40,30,.9)'; ctx.lineWidth = Math.max(1, H * 0.0035);
+  ctx.beginPath();
+  for (let i = 0; i < spans; i++) {
+    const x0 = i * spanW, x1 = x0 + spanW;
+    ctx.moveTo(x0, top); ctx.quadraticCurveTo((x0 + x1) / 2, top + sag * 2, x1, top);
+  }
+  ctx.stroke();
+  let k = 0;
+  for (let i = 0; i < spans; i++) {
+    for (let b = 1; b <= bulbsPer; b++, k++) {
+      const t = b / (bulbsPer + 1), x = i * spanW + t * spanW;
+      const y = top + sag * 2 * 2 * t * (1 - t) + br * 1.4;
+      const col = NY_COLORS[k % NY_COLORS.length];
+      const on = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now / 1000 * 3.2 - k * 0.9));
+      ctx.globalAlpha = on;
+      ctx.shadowColor = col; ctx.shadowBlur = br * 4 * on;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(x, y, br * 0.8, br * 1.15, 0, 0, 6.283); ctx.fill();
+    }
+  }
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  // салют — в первые полчаса года
+  if (kind === 'party') {
+    if (!st.sparks) { st.sparks = []; st.nextBoom = 0; }
+    if (now >= st.nextBoom) {
+      st.nextBoom = now + 350 + Math.random() * 650;
+      const bx = W * (0.12 + Math.random() * 0.76), by = H * (0.12 + Math.random() * 0.38);
+      const col = NY_COLORS[Math.floor(Math.random() * NY_COLORS.length)], n = 70;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 6.283, sp = (90 + Math.random() * 140) * u;
+        st.sparks.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col });
+      }
+    }
+    for (const p of st.sparks) {
+      p.vy += 140 * u * dt; p.vx *= 0.985; p.vy *= 0.985;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.75;
+      if (p.life <= 0) continue;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 6 * u;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 * u, 0, 6.283); ctx.fill();
+    }
+    st.sparks = st.sparks.filter(p => p.life > 0);
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  } else if (st.sparks) { st.sparks = null; }
+}
+
+// ---------- Круглые часы за цифрами ----------
+function drawDial(st, data, s, digW, W, H, xPct, yPct, scaleX, scaleY) {
+  const c = st.dial, kind = s.dial || 'none';
+  if (kind === 'none') { if (c.style.display !== 'none') c.style.display = 'none'; return; }
+  // круг — вокруг цифр (размер от ширины цифр), но не больше экрана
+  const D = Math.max(40, Math.min(digW * 1.25 * (s.dialScale || 110) / 100, H * 0.96, W * 0.98));
+  c.style.display = 'block';
+  c.style.width = D + 'px'; c.style.height = D + 'px';
+  c.style.left = xPct + '%'; c.style.top = yPct + '%';
+  c.style.transform = `translate(-50%, -50%) scale(${scaleX}, ${scaleY})`;
+  const dpr = fitCanvas(c, D, D), ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, D, D);
+  const R = D / 2, cx = R, cy = R, col = data.color, dim = 'rgba(255,255,255,0.13)';
+  const sec = Math.max(0, Math.min(60, data.dialSec || 0));
+  // сколько секунд «горит»: в обратном отсчёте — оставшиеся, иначе — прошедшие
+  const lit = data.dialDown ? Math.ceil(sec - 1e-6) : Math.floor(sec) + 1;
+  const ang = (v) => -Math.PI / 2 + v / 60 * Math.PI * 2;
+  const glow = (b) => { ctx.shadowColor = col; ctx.shadowBlur = b; };
+  if (kind === 'dots') {
+    // студийные часы: 60 точек секунд и 12 часовых меток снаружи
+    for (let i = 0; i < 12; i++) {
+      const a = ang(i * 5);
+      ctx.fillStyle = col; ctx.globalAlpha = 0.9; glow(R * 0.04);
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 0.95, cy + Math.sin(a) * R * 0.95, R * 0.028, 0, 6.283); ctx.fill();
+    }
+    for (let i = 0; i < 60; i++) {
+      const a = ang(i), on = i < lit;
+      ctx.globalAlpha = 1; ctx.fillStyle = on ? col : dim; glow(on ? R * 0.05 : 0);
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 0.84, cy + Math.sin(a) * R * 0.84, R * 0.024, 0, 6.283); ctx.fill();
+    }
+  } else if (kind === 'ring') {
+    const w = R * 0.07;
+    ctx.lineCap = 'round'; ctx.lineWidth = w;
+    ctx.strokeStyle = dim; ctx.beginPath(); ctx.arc(cx, cy, R - w, 0, 6.283); ctx.stroke();
+    if (sec > 0.01) {
+      ctx.strokeStyle = col; glow(R * 0.08);
+      ctx.beginPath(); ctx.arc(cx, cy, R - w, ang(0), ang(sec)); ctx.stroke();
+    }
+  } else if (kind === 'classic') {
+    for (let i = 0; i < 60; i++) {
+      const a = ang(i), big = i % 5 === 0, r0 = R * (big ? 0.82 : 0.88), r1 = R * 0.96;
+      ctx.strokeStyle = big ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.3)';
+      ctx.lineWidth = big ? R * 0.022 : R * 0.008; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+    }
+    // стрелка — только по краю циферблата, чтобы не перечёркивать цифры
+    const a = ang(sec);
+    ctx.strokeStyle = col; ctx.lineWidth = R * 0.022; ctx.lineCap = 'round'; glow(R * 0.06);
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * 0.66, cy + Math.sin(a) * R * 0.66); ctx.lineTo(cx + Math.cos(a) * R * 0.99, cy + Math.sin(a) * R * 0.99); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 0.66, cy + Math.sin(a) * R * 0.66, R * 0.03, 0, 6.283); ctx.fill();
+  } else if (kind === 'minimal') {
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = Math.max(1, R * 0.008);
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.93, 0, 6.283); ctx.stroke();
+    for (let t = 14; t >= 0; t--) {
+      const v = data.dialDown ? sec + t * 0.12 : sec - t * 0.12;
+      const a = ang(v);
+      ctx.globalAlpha = (1 - t / 15) * (t === 0 ? 1 : 0.5);
+      ctx.fillStyle = col; glow(t === 0 ? R * 0.1 : 0);
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 0.93, cy + Math.sin(a) * R * 0.93, R * (t === 0 ? 0.035 : 0.022), 0, 6.283); ctx.fill();
+    }
+  } else if (kind === 'neon') {
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 60; i++) {
+      const a = ang(i), on = i < lit, big = i % 5 === 0, r0 = R * (big ? 0.78 : 0.83), r1 = R * 0.95;
+      ctx.strokeStyle = on ? col : 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = R * (big ? 0.026 : 0.018); glow(on ? R * 0.07 : 0);
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+    }
+  }
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
 }
 
 function openExternalOutput() {
@@ -2106,6 +2470,11 @@ function tick() {
         badge.className = 'text-amber-300';
       }
     }
+  }
+
+  if (state.mode === 'newyear' && state.settings.beep && !isOutputWindow) {
+    const y = new Date(nowMs).getFullYear(), since = nowMs - new Date(y, 0, 1).getTime();
+    if (since >= 0 && since < 3000 && nyBeepYear !== y) { nyBeepYear = y; playBeepSound(); setTimeout(playBeepSound, 700); setTimeout(playBeepSound, 1400); }
   }
 
   if (state.running && !state.beeped && state.settings.beep) {
@@ -2278,6 +2647,11 @@ async function runUpdate() {
 
   if (isOutputWindow) {
     document.body.classList.add('output-mode');
+    if (ndiAlpha) {
+      document.documentElement.style.background = 'transparent';
+      document.body.style.background = 'transparent';
+      fullHost.style.background = 'transparent';
+    }
     document.title = 'ProStage Timer — ВИДЕОВЫХОД';
   } else {
     const miniHost = document.getElementById('mini-preview-host');
@@ -2290,6 +2664,8 @@ async function runUpdate() {
     verUi();
     document.getElementById('ps-ver').onclick = () => (updInfo ? askUpdate() : checkUpdate(true));
     if (NATIVE) {
+      if (state.ndi && state.ndi.enabled) ndiPush();
+      setInterval(() => { window.PS_NATIVE.ndiStats().then(st => { ndiStats = st; ndiUi(); }).catch(() => {}); }, 1000);
       window.PS_NATIVE.onOutputState((open) => {
         const btn = document.getElementById('btn-close-output');
         if (btn) btn.hidden = !open;

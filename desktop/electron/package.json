@@ -1,7 +1,7 @@
 {
   "name": "prostage-timer",
   "productName": "ProStage Timer",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "ProStage Timer — сценический таймер с видеовыходом",
   "author": "VIDEO LAND",
   "license": "UNLICENSED",
@@ -20,15 +20,38 @@
     "appId": "io.github.slavahoh1976-ops.prostage-timer",
     "productName": "ProStage Timer",
     "copyright": "© 2026 VIDEO LAND",
-    "electronLanguages": ["ru", "en-US"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "web/**", "build/icon.png", "package.json"],
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**",
+      "build/icon.png",
+      "package.json",
+      "native/ndi/**"
+    ],
     "win": {
       "icon": "build/icon.ico",
       "executableName": "ProStage-Timer",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -40,7 +63,9 @@
       "createStartMenuShortcut": true,
       "shortcutName": "ProStage Timer",
       "uninstallDisplayName": "ProStage Timer",
-      "installerLanguages": ["ru_RU"],
+      "installerLanguages": [
+        "ru_RU"
+      ],
       "language": "1049",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
@@ -48,17 +73,31 @@
       "deleteAppDataOnUninstall": false,
       "artifactName": "ProStage-Timer-Setup-${version}.exe"
     },
-    "portable": { "artifactName": "ProStage-Timer-Portable-${version}.exe" },
+    "portable": {
+      "artifactName": "ProStage-Timer-Portable-${version}.exe"
+    },
     "mac": {
       "icon": "build/icon.icns",
       "category": "public.app-category.video",
       "minimumSystemVersion": "10.14",
-      "target": [{ "target": "dir", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "darkModeSupport": true,
-      "extendInfo": { "NSHighResolutionCapable": true }
-    }
+      "extendInfo": {
+        "NSHighResolutionCapable": true
+      }
+    },
+    "asarUnpack": [
+      "native/**"
+    ]
   }
 }
