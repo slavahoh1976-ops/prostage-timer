@@ -1,0 +1,64 @@
+{
+  "name": "prostage-timer",
+  "productName": "ProStage Timer",
+  "version": "3.1.0",
+  "description": "ProStage Timer — сценический таймер с видеовыходом",
+  "author": "VIDEO LAND",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:mac": "electron-builder --mac dir --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.slavahoh1976-ops.prostage-timer",
+    "productName": "ProStage Timer",
+    "copyright": "© 2026 VIDEO LAND",
+    "electronLanguages": ["ru", "en-US"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "web/**", "build/icon.png", "package.json"],
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "ProStage-Timer",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ProStage Timer",
+      "uninstallDisplayName": "ProStage Timer",
+      "installerLanguages": ["ru_RU"],
+      "language": "1049",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "ProStage-Timer-Setup-${version}.exe"
+    },
+    "portable": { "artifactName": "ProStage-Timer-Portable-${version}.exe" },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.video",
+      "minimumSystemVersion": "10.14",
+      "target": [{ "target": "dir", "arch": ["universal"] }],
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "darkModeSupport": true,
+      "extendInfo": { "NSHighResolutionCapable": true }
+    }
+  }
+}

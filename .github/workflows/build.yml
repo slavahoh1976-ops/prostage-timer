@@ -1,0 +1,193 @@
+name: Сборка Windows и Mac
+
+# ProStage Timer из index.html (та же программа, что в браузере) + оболочка desktop/electron.
+#  • Windows 10/11 x64 — Electron 33: установщик (без прав администратора) и версия без установки.
+#  • Mac — Electron 26 (последний, что работает на macOS 10.14 Mojave), универсальная: Intel + Apple Silicon,
+#    подпись ad-hoc (без сертификата Apple: первый запуск — правый клик → «Открыть»). DMG и ZIP.
+# На каждой платформе — самотест: программа запускается, идёт отсчёт, выход встаёт на дисплей.
+# Всё выкладывается одним выпуском v<версия>.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "VERSION"
+      - "desktop/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Версия и программа
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = (Get-Content VERSION -Raw).Trim()
+          "VER=$ver" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          # версия в программе (PS_VERSION) = VERSION — иначе обновление будет предлагать одну и ту же версию
+          if (-not (Select-String -Path index.html -SimpleMatch "PS_VERSION = `"$ver`"" -Quiet)) { throw "В index.html PS_VERSION не равна VERSION ($ver)" }
+          New-Item -ItemType Directory -Force desktop/electron/web | Out-Null
+          Copy-Item index.html desktop/electron/web/index.html
+          Push-Location desktop/electron
+          npm version $ver --no-git-tag-version --allow-same-version
+          Pop-Location
+
+      - name: Зависимости
+        working-directory: desktop/electron
+        run: npm install --no-audit --no-fund
+
+      - name: Сборка (установщик + без установки)
+        working-directory: desktop/electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win nsis portable --x64 --publish never
+
+      - name: Проверка — тихая установка и самотест
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          $setup = "desktop/electron/dist/ProStage-Timer-Setup-$env:VER.exe"
+          $dir = "$env:RUNNER_TEMP\prostage-inst"
+          $i = Start-Process $setup -ArgumentList "/S", "/D=$dir" -PassThru
+          $i.WaitForExit(240000) | Out-Null
+          "Установщик: код выхода $($i.ExitCode)"
+          $exe = "$dir\ProStage-Timer.exe"
+          for ($k = 0; $k -lt 90 -and -not (Test-Path $exe); $k++) { Start-Sleep 2 }
+          if (-not (Test-Path $exe)) { $f = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter ProStage-Timer.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($f) { $exe = $f.FullName } }
+          "Программа: $exe (есть: $(Test-Path $exe))"
+          Start-Sleep 3
+          Get-Process "ProStage-Timer" -ErrorAction SilentlyContinue | Stop-Process -Force
+          $st = "$env:RUNNER_TEMP\selftest"
+          $env:PS_SELFTEST = $st
+          $p = Start-Process $exe -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill() }
+          if (Test-Path "$st\selftest.json") { Get-Content "$st\selftest.json"; Copy-Item "$st\selftest.json" selftest-windows.json } else { "НЕТ ОТЧЁТА САМОТЕСТА" }
+
+      - name: Файлы
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item "desktop/electron/dist/ProStage-Timer-Setup-$env:VER.exe" out/
+          Copy-Item "desktop/electron/dist/ProStage-Timer-Portable-$env:VER.exe" out/
+          if (Test-Path selftest-windows.json) { Copy-Item selftest-windows.json out/ }
+          Get-ChildItem out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+          if-no-files-found: error
+          retention-days: 3
+
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Версия и программа
+        run: |
+          VER=$(tr -d ' \r\n' < VERSION); echo "VER=$VER" >> "$GITHUB_ENV"
+          grep -qF "PS_VERSION = \"$VER\"" index.html || { echo "В index.html PS_VERSION не равна VERSION ($VER)"; exit 1; }
+          mkdir -p desktop/electron/web && cp index.html desktop/electron/web/index.html
+          cd desktop/electron && npm version "$VER" --no-git-tag-version --allow-same-version
+
+      - name: Зависимости (Electron 26 — последний для macOS 10.14 Mojave)
+        working-directory: desktop/electron
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --no-save electron@26
+          EV=$(node -p "require('electron/package.json').version"); echo "EV=$EV" >> "$GITHUB_ENV"; echo "Electron $EV"
+
+      - name: "Сборка (универсальная: Intel + Apple Silicon)"
+        working-directory: desktop/electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac dir --universal --publish never -c.electronVersion="$EV"
+
+      - name: Подпись ad-hoc и проверка
+        run: |
+          APP=$(ls -d desktop/electron/dist/mac-universal/*.app | head -1); echo "APP=$APP" >> "$GITHUB_ENV"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          echo "Минимальная macOS: $(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")"
+          for f in "$APP/Contents/MacOS/"*; do echo "Архитектуры: $(lipo -archs "$f")"; done
+
+      - name: Самотест
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          ST="$RUNNER_TEMP/selftest"; mkdir -p "$ST"
+          EXE=$(ls "$APP/Contents/MacOS/" | head -1)
+          PS_SELFTEST="$ST" "$APP/Contents/MacOS/$EXE" &
+          PID=$!
+          for i in $(seq 1 120); do [ -f "$ST/selftest.json" ] && break; sleep 1; done
+          sleep 2; kill "$PID" 2>/dev/null || true
+          if [ -f "$ST/selftest.json" ]; then cat "$ST/selftest.json"; cp "$ST/selftest.json" selftest-mac.json; else echo "НЕТ ОТЧЁТА САМОТЕСТА"; fi
+
+      - name: DMG и ZIP
+        run: |
+          mkdir -p out stage
+          cp -R "$APP" stage/
+          ln -s /Applications stage/Applications
+          # HFS+ — открывается на любой macOS, начиная с 10.14 Mojave
+          hdiutil create -volname "ProStage Timer" -srcfolder stage -fs HFS+ -format UDZO -ov "out/ProStage-Timer-Mac-$VER.dmg"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "out/ProStage-Timer-Mac-$VER.zip"
+          [ -f selftest-mac.json ] && cp selftest-mac.json out/
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: out/*
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    needs: [windows, mac]
+    # выпуск выходит и без Mac, если Mac-серверов GitHub не дождались
+    if: ${{ always() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+
+      - name: Файлы выпуска
+        run: |
+          VER=$(tr -d ' \r\n' < VERSION); echo "VER=$VER" >> "$GITHUB_ENV"
+          mkdir -p files
+          cp art/windows/* files/
+          [ -d art/mac ] && cp art/mac/* files/ || echo "::warning::Mac в этот выпуск не попал"
+          cp index.html "files/ProStage-Timer-Web-$VER.html"
+          git archive --format=zip -o "files/ProStage-Timer-sources-$VER.zip" HEAD
+          ls -la files
+
+      - name: Публикация в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VER"
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" files/* \
+            --title "ProStage Timer $VER — Windows и Mac" \
+            --notes "**Windows 10/11 (x64):** ProStage-Timer-Setup-$VER.exe — установщик (без прав администратора); ProStage-Timer-Portable-$VER.exe — без установки.
+          **Mac (macOS 10.14 Mojave и новее, Intel и Apple Silicon):** ProStage-Timer-Mac-$VER.dmg — откройте и перетащите в «Программы»; первый запуск: правый клик по программе → «Открыть» → «Открыть». То же архивом — ProStage-Timer-Mac-$VER.zip.
+          **Браузер:** ProStage-Timer-Web-$VER.html. Сборка ${{ github.run_number }}." \
+            --target "$GITHUB_SHA" --latest
