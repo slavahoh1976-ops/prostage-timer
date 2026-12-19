@@ -57,7 +57,7 @@ header .wrap { display: flex; align-items: center; justify-content: space-betwee
     <div class="ver" id="ver">версия …</div>
     <h1>ProStage Timer</h1>
     <p>Сценический таймер с чистым видеовыходом на любой монитор. Windows и Mac.</p>
-    <a class="main-btn" id="main-btn" href="https://github.com/slavahoh1976-ops/prostage-timer/releases/latest">Скачать <small id="main-sub"></small></a>
+    <a class="main-btn" id="main-btn" href="#dl">Скачать <small id="main-sub"></small></a>
     <div class="alt" id="main-alt"></div>
   </div>
   <div class="out"><img src="shot-output.webp" alt="Видеовыход таймера" width="1920" height="1080"><span>ВИДЕОВЫХОД</span></div>
@@ -127,7 +127,7 @@ footer a { color: var(--mute); }
 {
   const REPO = 'slavahoh1976-ops/prostage-timer';
   // выпуски на момент выкладки страницы — ссылки работают и без GitHub API; затем подменяются свежими
-  const BAKED = [{"tag": "v3.1.0", "date": "2026-12-19", "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/tag/v3.1.0", "assets": [{"name": "ProStage-Timer-Mac-3.1.0.dmg", "size": 180852054, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Mac-3.1.0.dmg"}, {"name": "ProStage-Timer-Mac-3.1.0.zip", "size": 164289736, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Mac-3.1.0.zip"}, {"name": "ProStage-Timer-Portable-3.1.0.exe", "size": 74424668, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Portable-3.1.0.exe"}, {"name": "ProStage-Timer-Setup-3.1.0.exe", "size": 74636480, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Setup-3.1.0.exe"}, {"name": "ProStage-Timer-sources-3.1.0.zip", "size": 747669, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-sources-3.1.0.zip"}, {"name": "ProStage-Timer-Web-3.1.0.html", "size": 301848, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Web-3.1.0.html"}]}];
+  const BAKED = [{"tag": "v3.3.0", "date": "2026-12-19", "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/tag/v3.3.0", "assets": [{"name": "ProStage-Timer-Portable-3.3.0.exe", "size": 76570154, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.3.0/ProStage-Timer-Portable-3.3.0.exe"}, {"name": "ProStage-Timer-Setup-3.3.0.exe", "size": 76781966, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.3.0/ProStage-Timer-Setup-3.3.0.exe"}, {"name": "ProStage-Timer-sources-3.3.0.zip", "size": 762553, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.3.0/ProStage-Timer-sources-3.3.0.zip"}, {"name": "ProStage-Timer-Web-3.3.0.html", "size": 340860, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.3.0/ProStage-Timer-Web-3.3.0.html"}, {"name": "selftest-windows.json", "size": 641, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.3.0/selftest-windows.json"}]}, {"tag": "v3.2.0", "date": "2026-12-19", "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/tag/v3.2.0", "assets": [{"name": "ProStage-Timer-Mac-3.2.0.dmg", "size": 180829475, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/ProStage-Timer-Mac-3.2.0.dmg"}, {"name": "ProStage-Timer-Mac-3.2.0.zip", "size": 164297722, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/ProStage-Timer-Mac-3.2.0.zip"}, {"name": "ProStage-Timer-Portable-3.2.0.exe", "size": 76566394, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/ProStage-Timer-Portable-3.2.0.exe"}, {"name": "ProStage-Timer-Setup-3.2.0.exe", "size": 76778209, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/ProStage-Timer-Setup-3.2.0.exe"}, {"name": "ProStage-Timer-sources-3.2.0.zip", "size": 757625, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/ProStage-Timer-sources-3.2.0.zip"}, {"name": "ProStage-Timer-Web-3.2.0.html", "size": 323612, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/ProStage-Timer-Web-3.2.0.html"}, {"name": "selftest-mac.json", "size": 573, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/selftest-mac.json"}, {"name": "selftest-windows.json", "size": 641, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.2.0/selftest-windows.json"}]}, {"tag": "v3.1.0", "date": "2026-12-19", "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/tag/v3.1.0", "assets": [{"name": "ProStage-Timer-Mac-3.1.0.dmg", "size": 180852054, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Mac-3.1.0.dmg"}, {"name": "ProStage-Timer-Mac-3.1.0.zip", "size": 164289736, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Mac-3.1.0.zip"}, {"name": "ProStage-Timer-Portable-3.1.0.exe", "size": 74424668, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Portable-3.1.0.exe"}, {"name": "ProStage-Timer-Setup-3.1.0.exe", "size": 74636480, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Setup-3.1.0.exe"}, {"name": "ProStage-Timer-sources-3.1.0.zip", "size": 747669, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-sources-3.1.0.zip"}, {"name": "ProStage-Timer-Web-3.1.0.html", "size": 301848, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/ProStage-Timer-Web-3.1.0.html"}, {"name": "selftest-mac.json", "size": 573, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/selftest-mac.json"}, {"name": "selftest-windows.json", "size": 550, "url": "https://github.com/slavahoh1976-ops/prostage-timer/releases/download/v3.1.0/selftest-windows.json"}]}];
   const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   const os = /Mac/i.test(plat) || /Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : /Win/i.test(plat) || /Windows/.test(ua) ? 'win' : 'web';
   const mb = (n) => (n / 1048576).toFixed(n > 1e8 ? 0 : 1).replace('.', ',') + ' МБ';
@@ -141,19 +141,27 @@ footer a { color: var(--mute); }
     if (!list.length) return;
     const cur = list[0], ver = cur.tag.replace(/^v/, '');
     document.getElementById('ver').textContent = 'версия ' + ver;
-    const find = (f, ext) => cur.assets.find(a => a.name.startsWith('ProStage-Timer-' + f + '-') && (!ext || a.name.endsWith('.' + ext)));
+    // файл ищется в самом новом выпуске, где он есть (пока новая сборка для Mac не готова — прямая ссылка на прошлую)
+    const find = (f, ext) => {
+      for (const r of list) {
+        const a = r.assets.find(q => q.name.startsWith('ProStage-Timer-' + f + '-') && (!ext || q.name.endsWith('.' + ext)));
+        if (a) return Object.assign({ ver: r.tag.replace(/^v/, '') }, a);
+      }
+      return null;
+    };
+    const tail = (a) => mb(a.size) + (a.ver !== ver ? ' · ' + a.ver : '');
     document.querySelectorAll('.file[data-f]').forEach(el => {
       const a = find(el.dataset.f, el.dataset.ext), b = el.querySelector('b');
-      if (a) { el.href = a.url; b.textContent = mb(a.size); } else { el.href = cur.url; b.textContent = 'скоро'; }
+      if (a) { el.href = a.url; b.textContent = tail(a); el.hidden = false; } else el.hidden = true;
     });
     const main = os === 'mac' ? find('Mac', 'dmg') : os === 'win' ? find('Setup') : null;
     const btn = document.getElementById('main-btn');
     if (main) {
       btn.href = main.url;
-      document.getElementById('main-sub').textContent = (os === 'mac' ? 'для Mac' : 'для Windows') + ' · ' + mb(main.size);
+      document.getElementById('main-sub').textContent = (os === 'mac' ? 'для Mac' : 'для Windows') + ' · ' + tail(main);
       document.getElementById('main-alt').textContent = os === 'mac' ? 'macOS 10.14 Mojave и новее' : 'Есть версия без установки — ниже';
-    } else { btn.href = cur.url; }
-    document.getElementById('vlist').innerHTML = list.map((r, i) =>
+    } else { btn.href = '#dl'; }
+    document.getElementById('vlist').innerHTML = list.filter(r => r.assets.some(a => KIND.some(([re]) => re.test(a.name)))).map((r, i) =>
       '<div class="vrow"><div class="t">' + esc(r.tag.replace(/^v/, '')) + (i === 0 ? '<em>новая</em>' : '') + '<small>' + esc(ru(r.date)) + '</small></div><div class="chips">' +
       r.assets.filter(a => !/^selftest/.test(a.name) && !/\.html$/i.test(a.name)).sort((x, y) => KIND.findIndex(([re]) => re.test(x.name)) - KIND.findIndex(([re]) => re.test(y.name))).map(a => '<a href="' + esc(a.url) + '">' + esc(label(a.name)) + ' <b>' + mb(a.size) + '</b></a>').join('') + '</div></div>').join('');
   }
