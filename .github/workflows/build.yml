@@ -167,7 +167,13 @@ jobs:
           cp -R "$APP" stage/
           ln -s /Applications stage/Applications
           # HFS+ — открывается на любой macOS, начиная с 10.14 Mojave
-          hdiutil create -volname "ProStage Timer" -srcfolder stage -fs HFS+ -format UDZO -ov "out/ProStage-Timer-Mac-$VER.dmg"
+          # на серверах GitHub hdiutil иногда отвечает «Resource busy» — закрыть программу после самотеста и повторить
+          pkill -f "ProStage Timer" 2>/dev/null || true; sleep 3
+          for n in 1 2 3 4 5; do
+            hdiutil create -volname "ProStage Timer" -srcfolder stage -fs HFS+ -format UDZO -ov "out/ProStage-Timer-Mac-$VER.dmg" && break
+            echo "hdiutil: попытка $n не удалась, жду"; sleep $((n * 10))
+            [ "$n" = 5 ] && exit 1
+          done
           ditto -c -k --sequesterRsrc --keepParent "$APP" "out/ProStage-Timer-Mac-$VER.zip"
           [ -f selftest-mac.json ] && cp selftest-mac.json out/
           ls -la out
