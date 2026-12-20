@@ -113,14 +113,10 @@ footer a { color: var(--mute); }
 .chips a b { font: 500 12px 'JetBrains Mono', monospace; color: var(--mute); }
 @media (max-width: 600px) { .vrow { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 </style>
-<section class="wrap vers">
-  <h2>Все версии</h2>
-  <div id="vlist"></div>
-</section>
 
 <footer><div class="wrap">
   <span>© 2026 VIDEO LAND</span>
-  <a href="https://github.com/slavahoh1976-ops/prostage-timer/releases">GitHub</a>
+  <a href="https://github.com/slavahoh1976-ops/prostage-timer">GitHub</a>
 </div></footer>
 
 <script>
@@ -161,7 +157,7 @@ footer a { color: var(--mute); }
       document.getElementById('main-sub').textContent = (os === 'mac' ? 'для Mac' : 'для Windows') + ' · ' + tail(main);
       document.getElementById('main-alt').textContent = os === 'mac' ? 'macOS 10.14 Mojave и новее' : 'Есть версия без установки — ниже';
     } else { btn.href = '#dl'; }
-    document.getElementById('vlist').innerHTML = list.filter(r => r.assets.some(a => KIND.some(([re]) => re.test(a.name)))).map((r, i) =>
+    (document.getElementById('vlist')||{}).innerHTML = list.filter(r => r.assets.some(a => KIND.some(([re]) => re.test(a.name)))).map((r, i) =>
       '<div class="vrow"><div class="t">' + esc(r.tag.replace(/^v/, '')) + (i === 0 ? '<em>новая</em>' : '') + '<small>' + esc(ru(r.date)) + '</small></div><div class="chips">' +
       r.assets.filter(a => !/^selftest/.test(a.name) && !/\.html$/i.test(a.name)).sort((x, y) => KIND.findIndex(([re]) => re.test(x.name)) - KIND.findIndex(([re]) => re.test(y.name))).map(a => '<a href="' + esc(a.url) + '">' + esc(label(a.name)) + ' <b>' + mb(a.size) + '</b></a>').join('') + '</div></div>').join('');
   }
