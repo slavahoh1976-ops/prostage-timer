@@ -215,8 +215,11 @@
     opacity: 1;
   }
 
-  .vl-logo { height: 40px; width: auto; margin-left: auto; display: block; user-select: none; -webkit-user-drag: none; }
-  .header-actions { flex-basis: 100%; }
+  .vl-logo { height: 40px; width: auto; display: block; user-select: none; -webkit-user-drag: none; order: 2; }
+  /* левая колонка (монитор выхода и пульт) — шире: крупнее превью */
+  @media (min-width: 1024px) { #work-grid { grid-template-columns: clamp(440px, 34vw, 720px) minmax(0, 1fr) !important; } }
+  /* кнопки — в верхнем ряду, посередине между названием и логотипом */
+  .header-actions { order: 1; margin: 0 auto; }
   @media (max-width: 640px) { .vl-logo { height: 28px; } }
 
   .ps-ver { font: 700 11px 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 6px; background: #131b2b; border: 1px solid #283548; color: #94a3b8; cursor: pointer; }
@@ -275,6 +278,9 @@
   .ps-pop .btn.ghost { background: transparent; border: 1px solid var(--v-line); color: var(--v-text); }
   .ps-pop .btn.ghost:hover:not(:disabled) { border-color: var(--v-acc2); background: transparent; }
   .ps-pop .btn.danger { background: #5a1f26; color: #ffd9dd; }
+  .ps-pop .btn.ndi-btn { padding: 6px 14px; font-size: 13px; font-weight: 700; }
+  .ps-pop .btn.ndi-btn.on, .ps-pop .btn.ndi-btn.on:hover { background: #3fd68f; color: #05251a; box-shadow: 0 0 10px rgba(63,214,143,.45); }
+  .ps-pop .btn.ndi-btn.off, .ps-pop .btn.ndi-btn.off:hover { background: #5a1f26; color: #ffd9dd; border: 1px solid #ff4f5e; }
   .ps-pop .btn:disabled { opacity: .4; cursor: default; }
   .ps-pop .ck { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 8px 0 4px; }
   .ps-pop .ck input { width: 16px; height: 16px; accent-color: var(--v-acc); }
@@ -315,7 +321,7 @@
             <span class="text-[11px] font-bold tracking-wide px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-400 border border-blue-500/30">
               LIVE OUTPUT
             </span>
-            <button id="ps-ver" type="button" class="ps-ver" title="Проверить обновления">v<span id="ps-ver-no"></span></button>
+            <button id="ps-ver" type="button" class="ps-ver" title="Проверить обновления"><span id="ps-ver-no"></span></button>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">Пульт таймера с чистым видеовыходом • Windows &amp; OBS / vMix / Resolume</p>
         </div>
@@ -349,7 +355,7 @@
   </header>
 
   <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-[385px_1fr] min-h-0">
+  <div id="work-grid" class="flex-1 grid grid-cols-1 lg:grid-cols-[385px_1fr] min-h-0">
 
     <!-- ЛЕВАЯ КОЛОНКА: ОПЕРАТИВНЫЙ ПУЛЬТ И ЖИВОЕ ПРЕВЬЮ -->
     <aside class="bg-[#0f1522] border-b lg:border-b-0 lg:border-r border-slate-800/90 p-4 flex flex-col gap-3.5 overflow-y-auto">
@@ -982,7 +988,7 @@ const STORAGE_KEY = 'prostage_timer_v3_built_state';
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('prostage_timer_v3_built_bc') : null;
 const isOutputWindow = new URLSearchParams(window.location.search).get('output') === '1';
 // Версия программы — совпадает с файлом VERSION в репозитории (сборка проверяет)
-const PS_VERSION = "3.4.1", PS_REPO = "slavahoh1976-ops/prostage-timer";
+const PS_VERSION = "3.4.2", PS_REPO = "slavahoh1976-ops/prostage-timer";
 // Настольная версия (Windows / Mac): оболочка даёт мост PS_NATIVE — дисплеи, окно выхода, обновление
 const NATIVE = !!(window.PS_NATIVE);
 // Кадр для NDI: окно выхода, которое оболочка рисует в память. alpha=1 — прозрачный фон.
@@ -2624,7 +2630,7 @@ function ndiBlock() {
   const sizeSel = !n.custom && NDI_SIZES.includes(n.width + 'x' + n.height) ? n.width + 'x' + n.height : 'custom';
   add(box, 
     mk('div', { class: 'inline' },
-      mk('button', { class: 'btn ' + (n.enabled ? 'danger' : ''), type: 'button', onclick: () => { n.enabled = !n.enabled; broadcastState(); ndiPush(); renderOutMenu(); } }, n.enabled ? '■ Выключить NDI' : '▶ Включить NDI'),
+      mk('button', { class: 'btn ndi-btn ' + (n.enabled ? 'on' : 'off'), type: 'button', title: n.enabled ? 'NDI включён — нажмите, чтобы выключить' : 'NDI выключен — нажмите, чтобы включить', onclick: () => { n.enabled = !n.enabled; broadcastState(); ndiPush(); renderOutMenu(); } }, n.enabled ? '● NDI: ВКЛ' : '○ NDI: ВЫКЛ'),
       mk('span', { class: on ? 'ok' : 'dim' }, on ? `${st.name || n.sourceName} · приёмников: ${Math.max(0, st.conn)}` : n.enabled ? (st && st.err ? 'ошибка: ' + st.err : 'запускается…') : 'выключен')),
     mk('div', { class: 'grid2' },
       mk('label', { class: 'f' }, 'Имя источника', mk('input', { type: 'text', value: n.sourceName, onchange: (e) => { n.sourceName = e.target.value.trim() || 'ProStage Timer'; broadcastState(); restart(); renderOutMenu(); } })),
@@ -2946,7 +2952,7 @@ function psDialog(title, text, okText, cancelText) {
 }
 function verUi() {
   const b = document.getElementById('ps-ver'); if (!b) return;
-  document.getElementById('ps-ver-no').textContent = PS_VERSION;
+  document.getElementById('ps-ver-no').textContent = 'v' + PS_VERSION;
   b.classList.toggle('has-upd', !!updInfo);
   b.title = updInfo ? 'Доступна версия ' + updInfo.ver + ' — нажмите, чтобы обновить' : 'Версия ' + PS_VERSION + ' — нажмите, чтобы проверить обновления';
 }
@@ -2982,7 +2988,7 @@ async function runUpdate() {
   broadcastState();
   updBusy = true;
   const b = document.getElementById('ps-ver'); b.disabled = true;
-  window.PS_NATIVE.onUpdateProgress((p) => { document.getElementById('ps-ver-no').textContent = p >= 0 ? 'скачиваю ' + Math.round(p * 100) + '%' : 'скачиваю…'; });
+  window.PS_NATIVE.onUpdateProgress((p) => { document.getElementById('ps-ver-no').textContent = p >= 0 ? 'Скачивание ' + Math.round(p * 100) + '%' : 'Скачивание…'; });
   try {
     const res = await window.PS_NATIVE.update({ url: u.url, name: u.name, sha256: u.sha256 });
     if (res === 'mac-dmg') psToast('Открыт DMG — перетащите программу в «Программы»');
