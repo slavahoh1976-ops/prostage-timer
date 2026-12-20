@@ -184,6 +184,7 @@
   }
   #fullscreen-output {
     display: none;
+    overflow: hidden;
     position: fixed;
     inset: 0;
     width: 100vw;
@@ -207,6 +208,9 @@
     transition: opacity 0.25s ease;
     z-index: 10000;
   }
+  .output-back { display: none; position: fixed; top: 14px; right: 16px; z-index: 10001; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(15,23,42,.88); color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; opacity: 0; transition: opacity .25s ease; }
+  body.output-mode.single-out .output-back { display: block; }
+  body.output-mode.single-out:hover .output-back { opacity: 1; }
   body.output-mode:hover .output-toast {
     opacity: 1;
   }
@@ -230,6 +234,54 @@
   .ps-dlg button.go { background: #10b981; border-color: #10b981; color: #052e16; }
   .ps-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 20001; background: #0f1522; border: 1px solid #283548; color: #e2e8f0; font: 13px Inter, sans-serif; padding: 8px 14px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
   .ps-toast.err { border-color: rgba(244,63,94,.6); color: #fecdd3; }
+
+  /* ---- Видеовыход — кнопка и меню, фирменные, как в VLP и «Кафедре» ---- */
+  .ps-outctl { position: relative; --v-panel2: #152024; --v-panel3: #1b2a2f; --v-line: #22333a; --v-text: #d9e7ea; --v-dim: #7f979d; --v-dim2: #56696e;
+    --v-acc: #39cfe2; --v-acc2: #1f7380; --v-acc3: #17545d; --v-accText: #04161a; --v-green: #3fd68f; --v-font: -apple-system, "Segoe UI", "SF Pro Text", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .ps-outbtn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--v-line); background: var(--v-panel2); color: var(--v-text); font: 14px var(--v-font); cursor: pointer; }
+  .ps-outbtn:hover { border-color: var(--v-acc2); }
+  .ps-outbtn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--v-dim2); }
+  .ps-outbtn.live { border-color: var(--v-green); }
+  .ps-outbtn.live .dot { background: var(--v-green); box-shadow: 0 0 8px var(--v-green); }
+  .ps-pop { position: absolute; left: 0; top: 44px; z-index: 60; width: 360px; max-height: calc(100vh - 110px); overflow: auto; background: var(--v-panel2); border: 1px solid var(--v-line); border-radius: 8px; padding: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.6); font: 13px/1.35 var(--v-font); color: var(--v-text); }
+  .ps-pop h4 { margin: 2px 0 8px; font-size: 12px; font-weight: 700; color: var(--v-dim); text-transform: uppercase; letter-spacing: .6px; }
+  .ps-pop .dim { color: var(--v-dim); }
+  .ps-pop .hint { color: var(--v-dim); font-size: 12px; margin: 6px 0; }
+  .ps-pop .ok { color: var(--v-green); }
+  .ps-pop .disp { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+  .ps-pop .disp:hover { background: var(--v-panel3); }
+  .ps-pop .disp.on { border-color: var(--v-acc); }
+  .ps-pop .disp .scr { width: 46px; height: 28px; flex: none; border: 2px solid var(--v-dim); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--v-dim); }
+  .ps-pop .disp.on .scr { border-color: var(--v-acc); color: var(--v-acc); }
+  .ps-pop .tag { background: var(--v-green); color: #05251a; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+  .ps-pop .seg { display: flex; border-radius: 4px; overflow: hidden; background: var(--v-acc3); }
+  .ps-pop .seg button { flex: 1; border: 0; padding: 6px 4px; background: transparent; color: var(--v-text); cursor: pointer; font: 12px var(--v-font); }
+  .ps-pop .seg button.on { background: var(--v-acc); color: var(--v-accText); font-weight: 600; }
+  .ps-pop .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .ps-pop .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .ps-pop label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--v-acc); }
+  .ps-pop select, .ps-pop input[type=text], .ps-pop input[type=number] { width: 100%; height: 30px; border-radius: 4px; padding: 0 8px; outline: none; color: var(--v-text); font: 13px var(--v-font); }
+  .ps-pop select { background: var(--v-acc3); border: 1px solid transparent; cursor: pointer; }
+  .ps-pop input[type=text], .ps-pop input[type=number] { background: #0a1214; border: 1px solid var(--v-line); }
+  .ps-pop input:focus, .ps-pop select:focus { border-color: var(--v-acc2); }
+  .ps-pop .exact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .ps-pop .exact-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; background: #0c1618; border: 1px solid var(--v-line); border-radius: 6px; padding: 6px; }
+  .ps-pop .exact-t { grid-column: 1 / -1; font-size: 11px; color: var(--v-acc); }
+  .ps-pop .cx-f { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .ps-pop .cx-f span { font-size: 11px; color: var(--v-dim); }
+  .ps-pop .cx-f input { text-align: center; height: 28px; }
+  .ps-pop .btn { border: 0; border-radius: 6px; padding: 4px 8px; font: 12px var(--v-font); background: var(--v-acc2); color: #e9fbfd; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+  .ps-pop .btn:hover:not(:disabled) { background: #26899a; }
+  .ps-pop .btn.ghost { background: transparent; border: 1px solid var(--v-line); color: var(--v-text); }
+  .ps-pop .btn.ghost:hover:not(:disabled) { border-color: var(--v-acc2); background: transparent; }
+  .ps-pop .btn.danger { background: #5a1f26; color: #ffd9dd; }
+  .ps-pop .btn:disabled { opacity: .4; cursor: default; }
+  .ps-pop .ck { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 8px 0 4px; }
+  .ps-pop .ck input { width: 16px; height: 16px; accent-color: var(--v-acc); }
+  .ps-pop .inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* затемнение и тестовая таблица на выходе */
+  .stage-veil { position: absolute; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: #000; color: #f87171; font: 800 12px Inter, sans-serif; letter-spacing: .08em; }
+  .stage-test { position: absolute; inset: 0; z-index: 39; display: none; width: 100%; height: 100%; }
 
   kbd {
     background: #0b101b;
@@ -279,25 +331,11 @@
           <span id="sync-status-label">Канал готов</span>
         </div>
 
-        <div class="inline-flex items-center gap-1.5 bg-[#131b2b] border border-slate-800 px-2.5 py-1.5 rounded-lg text-xs text-slate-300">
-          <span class="text-slate-400">Экран:</span>
-          <select id="cfg-monitor-select" onchange="onMonitorSelectionChanged()" class="bg-[#0b101b] border border-slate-700/80 rounded px-2 py-0.5 text-xs text-slate-100 focus:outline-none focus:border-blue-500">
-            <option value="auto">Текущий / Авто</option>
-          </select>
-          <button onclick="refreshMonitorsList()" title="Обновить список подключённых мониторов" class="px-1.5 py-0.5 rounded bg-[#161f33] hover:bg-slate-700 text-slate-300 text-[11px] transition cursor-pointer">
-            ↻
-          </button>
+        <!-- ВИДЕОВЫХОД — как в плеере VLP: кнопка и меню (дисплеи, картинка на экране, затемнить, тест, NDI) -->
+        <div class="ps-outctl">
+          <button id="outBtn" class="ps-outbtn" type="button" title="Вывод таймера на второй дисплей, проектор, LED-процессор и в NDI"><i class="dot"></i><span id="outLabel">Видеовыход: выкл</span></button>
+          <div id="outMenu" class="ps-pop" hidden></div>
         </div>
-
-        <button onclick="openExternalOutput()" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition shadow-md shadow-emerald-500/20 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-            <path stroke-linecap="round" d="M8 21h8M12 17v4"></path>
-          </svg>
-          <span>Открыть видеовыход (Новое окно)</span>
-        </button>
-
-        <button id="btn-close-output" onclick="closeExternalOutput()" hidden class="ps-close-out">✕ Закрыть выход</button>
 
         <button onclick="enterSingleOutput()" class="inline-flex items-center gap-2 bg-[#161f33] hover:bg-[#1e2a44] border border-slate-700/80 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition cursor-pointer">
           <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -514,9 +552,6 @@
         </button>
         <button onclick="activateTab('tab-schedule', this)" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
           ⚙️ Клавиши, Автостарт и Профили
-        </button>
-        <button onclick="activateTab('tab-ndi', this)" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
-          📡 NDI Выход
         </button>
       </div>
 
@@ -931,63 +966,14 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 5: NDI ВЫХОД -->
-      <section id="tab-ndi" class="tab-section hidden flex-col gap-4">
-        <div class="bg-[#131b2b] border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
-          <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-            <span class="text-blue-400">СЕТЕВОЙ ВИДЕОВЫХОД NDI (OBS / VMIX / RESOLUME)</span>
-            <span id="ndi-status-badge" class="text-slate-400">ВЫКЛЮЧЕНО</span>
-          </div>
-
-          <p id="ndi-note" class="text-xs text-slate-400 leading-relaxed">
-            Поток NDI с экрана видеовыхода — его видят OBS, vMix, Resolume и другие программы в локальной сети. Работает в программе для Windows.
-          </p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="flex flex-col gap-1">
-              <label class="text-xs text-slate-400">Имя источника NDI</label>
-              <input type="text" id="cfg-ndi-name" value="ProStage Timer" oninput="syncNdiInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm text-white">
-            </div>
-            <div class="flex flex-col gap-1">
-              <label class="text-xs text-slate-400">Частота кадров (FPS)</label>
-              <input type="number" id="cfg-ndi-fps" min="5" max="60" value="30" oninput="syncNdiInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-white">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="flex flex-col gap-1">
-              <label class="text-xs text-slate-400">Ширина (px)</label>
-              <input type="number" id="cfg-ndi-w" min="320" max="3840" value="1920" oninput="syncNdiInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-white">
-            </div>
-            <div class="flex flex-col gap-1">
-              <label class="text-xs text-slate-400">Высота (px)</label>
-              <input type="number" id="cfg-ndi-h" min="240" max="2160" value="1080" oninput="syncNdiInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-white">
-            </div>
-          </div>
-
-          <label class="bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer select-none">
-            <input type="checkbox" id="cfg-ndi-alpha" onchange="syncNdiInputs()">
-            <span>Прозрачный фон (альфа-канал) — цифры без фона поверх картинки в vMix / OBS</span>
-          </label>
-
-          <div class="flex flex-wrap gap-2">
-            <button onclick="applyNdiPreset(1280, 720, 30)" class="px-3 py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition cursor-pointer">720p30</button>
-            <button onclick="applyNdiPreset(1920, 1080, 30)" class="px-3 py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition cursor-pointer">1080p30</button>
-            <button onclick="applyNdiPreset(1920, 1080, 60)" class="px-3 py-1.5 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition cursor-pointer">1080p60</button>
-            <button id="btn-ndi-toggle" onclick="toggleNdiMode()" class="px-3.5 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition cursor-pointer">
-              📡 Включить NDI-режим
-            </button>
-          </div>
-        </div>
-      </section>
-
     </main>
   </div>
 </div>
 
 <!-- ПОЛНОЭКРАННЫЙ ВИДЕОВЫХОД -->
 <div id="fullscreen-output" ondblclick="toggleFullscreen()">
-  <div class="output-toast">Двойной клик или F — во весь экран • Esc — вернуться в пульт</div>
+  <div class="output-toast" id="output-hint">Двойной щелчок или F — во весь экран • Esc — выключить выход</div>
+  <button type="button" class="output-back" id="output-back" onclick="event.stopPropagation(); exitSingleOutput();" ondblclick="event.stopPropagation()">✕ Вернуться в пульт</button>
 </div>
 
 <script>
@@ -996,7 +982,7 @@ const STORAGE_KEY = 'prostage_timer_v3_built_state';
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('prostage_timer_v3_built_bc') : null;
 const isOutputWindow = new URLSearchParams(window.location.search).get('output') === '1';
 // Версия программы — совпадает с файлом VERSION в репозитории (сборка проверяет)
-const PS_VERSION = "3.3.2", PS_REPO = "slavahoh1976-ops/prostage-timer";
+const PS_VERSION = "3.4.1", PS_REPO = "slavahoh1976-ops/prostage-timer";
 // Настольная версия (Windows / Mac): оболочка даёт мост PS_NATIVE — дисплеи, окно выхода, обновление
 const NATIVE = !!(window.PS_NATIVE);
 // Кадр для NDI: окно выхода, которое оболочка рисует в память. alpha=1 — прозрачный фон.
@@ -1020,8 +1006,10 @@ const DEFAULT_STATE = {
     width: 1920,
     height: 1080,
     fps: 30,
-    alpha: false
+    alpha: false,
+    custom: false
   },
+  out: { fit: 'fill', rect: { x: 0, y: 0, w: 1920, h: 1080 }, black: false, test: false },
   schedule: {
     enabled: false,
     h: 12,
@@ -1104,7 +1092,8 @@ function loadState() {
         ...parsed,
         ndi: { ...DEFAULT_STATE.ndi, ...(parsed.ndi || {}) },
         schedule: { ...DEFAULT_STATE.schedule, ...(parsed.schedule || {}) },
-        settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+        settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+        out: { ...DEFAULT_STATE.out, ...(parsed.out || {}), black: false, test: false }
       };
       // 3.2.0: по умолчанию в конце обратного отсчёта — стоп на нулях и мигание (один раз для старых настроек)
       if (parsed.settings && parsed.settings.nyDecor === false && !parsed.settings.nyTheme) state.settings.nyTheme = 'plain';
@@ -1220,13 +1209,20 @@ function createStageDOM(hostEl, isMini) {
   const dial = document.createElement('canvas');
   dial.style.cssText = 'position:absolute;pointer-events:none;z-index:0;display:none';
   box.style.zIndex = '1';
+  const veil = document.createElement('div');
+  veil.className = 'stage-veil';
+  if (isMini) veil.textContent = 'ЗАТЕМНЕНО';
+  const test = document.createElement('canvas');
+  test.className = 'stage-test';
   container.appendChild(fx);
   container.appendChild(dial);
+  container.appendChild(veil);
+  container.appendChild(test);
   container.appendChild(box);
   container.appendChild(banner);
   hostEl.appendChild(container);
 
-  return { container, box, titleTop, days, digits, titleBottom, progWrap, progFill, banner, fx, dial, isMini };
+  return { container, box, titleTop, days, digits, titleBottom, progWrap, progFill, banner, fx, dial, veil, test, isMini };
 }
 
 function onFontPresetChanged() {
@@ -1415,27 +1411,6 @@ function syncControlsFromState() {
   document.getElementById('sched-m').value = state.schedule.m;
   document.getElementById('sched-s').value = state.schedule.s;
   document.getElementById('cfg-sched-show-wait').checked = state.schedule.showWaitOnScreen;
-
-  const ndiCfg = state.ndi || DEFAULT_STATE.ndi;
-  const ndiNameEl = document.getElementById('cfg-ndi-name');
-  if (ndiNameEl && ndiNameEl.value !== (ndiCfg.sourceName || 'ProStage Timer')) {
-    ndiNameEl.value = ndiCfg.sourceName || 'ProStage Timer';
-  }
-  const ndiFpsEl = document.getElementById('cfg-ndi-fps');
-  if (ndiFpsEl) ndiFpsEl.value = ndiCfg.fps || 30;
-  const ndiWEl = document.getElementById('cfg-ndi-w');
-  if (ndiWEl) ndiWEl.value = ndiCfg.width || 1920;
-  const ndiHEl = document.getElementById('cfg-ndi-h');
-  if (ndiHEl) ndiHEl.value = ndiCfg.height || 1080;
-
-  const ndiAlphaEl = document.getElementById('cfg-ndi-alpha');
-  if (ndiAlphaEl) ndiAlphaEl.checked = !!ndiCfg.alpha;
-  ndiUi();
-
-  const monSel = document.getElementById('cfg-monitor-select');
-  if (monSel) {
-    monSel.value = state.targetScreenId || 'auto';
-  }
 
   const schedBtn = document.getElementById('btn-sched-toggle');
   const schedBadge = document.getElementById('sched-status-badge');
@@ -1675,85 +1650,6 @@ function toggleProgressBar() {
   broadcastState();
 }
 
-function updateMonitorSelectOptions() {
-  const sel = document.getElementById('cfg-monitor-select');
-  if (!sel) return;
-  const currentVal = state.targetScreenId || 'auto';
-  sel.innerHTML = '<option value="auto">Текущий / Авто</option>';
-
-  detectedScreens.forEach((scr, idx) => {
-    const opt = document.createElement('option');
-    const id = scr.id || `screen_${idx}`;
-    opt.value = id;
-    const primaryTag = scr.isPrimary ? ' (Основной)' : '';
-    const resTag = (scr.pxWidth && scr.pxHeight) ? ` ${scr.pxWidth}×${scr.pxHeight}` : ((scr.width && scr.height) ? ` ${scr.width}×${scr.height}` : '');
-    opt.textContent = `Монитор ${idx + 1}${primaryTag}${resTag}`;
-    sel.appendChild(opt);
-  });
-
-  if (Array.from(sel.options).some(o => o.value === currentVal)) {
-    sel.value = currentVal;
-  } else {
-    sel.value = 'auto';
-    state.targetScreenId = 'auto';
-  }
-}
-
-async function refreshMonitorsList() {
-  const statusEl = document.getElementById('sync-status-label');
-  try {
-    if ('getScreenDetails' in window) {
-      const details = await window.getScreenDetails();
-      if (!details.__psWatched && details.addEventListener) {
-        details.__psWatched = true;
-        details.addEventListener('screenschange', () => refreshMonitorsList());
-      }
-      detectedScreens = (details.screens || []).map((s, i) => ({
-        id: s.label ? `${i}_${s.label}_${s.left}_${s.top}` : `screen_${i}`,
-        label: s.label || `Монитор ${i + 1}`,
-        left: s.left || 0,
-        top: s.top || 0,
-        width: s.width || window.screen.width,
-        height: s.height || window.screen.height,
-        // в списке — реальные пиксели монитора: Windows отдаёт размер с учётом масштаба (150% → 4K выглядит как 2560×1440)
-        pxWidth: Math.round((s.width || window.screen.width) * (s.devicePixelRatio || 1)),
-        pxHeight: Math.round((s.height || window.screen.height) * (s.devicePixelRatio || 1)),
-        isPrimary: Boolean(s.isPrimary)
-      }));
-      updateMonitorSelectOptions();
-      if (statusEl) statusEl.textContent = `Экранов: ${detectedScreens.length}`;
-      return;
-    }
-  } catch (e) {}
-
-  detectedScreens = [{
-    id: 'screen_0',
-    label: 'Основной экран',
-    left: 0,
-    top: 0,
-    width: window.screen.width || 1920,
-    height: window.screen.height || 1080,
-    pxWidth: Math.round((window.screen.width || 1920) * (window.devicePixelRatio || 1)),
-    pxHeight: Math.round((window.screen.height || 1080) * (window.devicePixelRatio || 1)),
-    isPrimary: true
-  }];
-  updateMonitorSelectOptions();
-  if (statusEl) statusEl.textContent = '1 экран (авто)';
-}
-
-function onMonitorSelectionChanged() {
-  const sel = document.getElementById('cfg-monitor-select');
-  if (!sel) return;
-  state.targetScreenId = sel.value || 'auto';
-  broadcastState();
-}
-
-function getSelectedScreenGeometry() {
-  const selId = state.targetScreenId || 'auto';
-  if (selId === 'auto' || !detectedScreens.length) return null;
-  return detectedScreens.find(s => s.id === selId) || null;
-}
-
 function computeTargetTimestamp(h, m, s) {
   const now = new Date();
   const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, s, 0);
@@ -1829,74 +1725,6 @@ function resetAllDefaults() {
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   syncControlsFromState();
   broadcastState();
-}
-
-function syncNdiInputs() {
-  if (isOutputWindow) return;
-  if (!state.ndi) state.ndi = { ...DEFAULT_STATE.ndi };
-  state.ndi.sourceName = (document.getElementById('cfg-ndi-name').value || '').trim() || 'ProStage Timer';
-  state.ndi.fps = Math.max(5, Math.min(60, parseInt(document.getElementById('cfg-ndi-fps').value, 10) || 30));
-  state.ndi.width = Math.max(320, Math.min(3840, parseInt(document.getElementById('cfg-ndi-w').value, 10) || 1920));
-  state.ndi.height = Math.max(240, Math.min(2160, parseInt(document.getElementById('cfg-ndi-h').value, 10) || 1080));
-  state.ndi.alpha = document.getElementById('cfg-ndi-alpha').checked;
-  syncControlsFromState();
-  broadcastState();
-  ndiPush(true);
-}
-
-function applyNdiPreset(w, h, fps) {
-  if (!state.ndi) state.ndi = { ...DEFAULT_STATE.ndi };
-  state.ndi.width = w;
-  state.ndi.height = h;
-  state.ndi.fps = fps;
-  syncControlsFromState();
-  broadcastState();
-  ndiPush();
-}
-
-function toggleNdiMode() {
-  if (!state.ndi) state.ndi = { ...DEFAULT_STATE.ndi };
-  if (!NATIVE) {
-    state.ndi.enabled = false;
-    syncControlsFromState();
-    psDialog('NDI — в программе для Windows', 'Браузер не умеет отдавать поток NDI. Скачайте ProStage Timer для Windows — там NDI включается этой же кнопкой.', 'Скачать', 'Закрыть')
-      .then(ok => { if (ok) window.open('https://slavahoh1976-ops.github.io/prostage-timer/download/', '_blank'); });
-    return;
-  }
-  state.ndi.enabled = !state.ndi.enabled;
-  syncControlsFromState();
-  broadcastState();
-  ndiPush();
-}
-
-// NDI: пульт передаёт оболочке настройки потока, оболочка рисует выход в память и отправляет кадры
-let ndiStats = null, ndiPushTimer = null;
-function ndiPush(debounce) {
-  if (!NATIVE || isOutputWindow) return;
-  clearTimeout(ndiPushTimer);
-  ndiPushTimer = setTimeout(() => {
-    const n = state.ndi || DEFAULT_STATE.ndi;
-    window.PS_NATIVE.ndi(n.enabled ? { name: n.sourceName, width: n.width, height: n.height, fps: n.fps, alpha: !!n.alpha } : null)
-      .then(st => { ndiStats = st; ndiUi(); })
-      .catch(e => { ndiStats = { on: false, err: String(e && e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') }; ndiUi(); psToast('NDI: ' + ndiStats.err, true); });
-  }, debounce ? 500 : 0);
-}
-function ndiUi() {
-  const badge = document.getElementById('ndi-status-badge'), btn = document.getElementById('btn-ndi-toggle'), note = document.getElementById('ndi-note');
-  if (!badge || !btn) return;
-  const n = state.ndi || DEFAULT_STATE.ndi, st = ndiStats;
-  let text = 'ВЫКЛЮЧЕНО', cls = 'text-slate-400';
-  if (!NATIVE) { text = 'ТОЛЬКО В ПРОГРАММЕ ДЛЯ WINDOWS'; }
-  else if (st && st.available === false) { text = 'НЕДОСТУПНО'; cls = 'text-amber-300'; }
-  else if (n.enabled && st && st.err) { text = 'ОШИБКА'; cls = 'text-amber-300'; }
-  else if (n.enabled && st && st.on) { text = 'В ЭФИРЕ · ' + n.width + '×' + n.height + ' · ' + n.fps + ' FPS · получателей: ' + Math.max(0, st.conn); cls = 'text-emerald-400'; }
-  else if (n.enabled) { text = 'ЗАПУСК…'; cls = 'text-amber-300'; }
-  badge.textContent = text; badge.className = cls;
-  btn.textContent = n.enabled && NATIVE ? '⏹ Выключить NDI' : '📡 Включить NDI';
-  if (note) {
-    note.textContent = (st && st.err) ? 'NDI: ' + st.err
-      : 'Поток NDI с экрана видеовыхода — его видят OBS, vMix, Resolume и другие программы в локальной сети.' + (NATIVE ? '' : ' Работает в программе для Windows.');
-  }
 }
 
 function playBeepSound() {
@@ -2140,8 +1968,27 @@ if (document.fonts && document.fonts.addEventListener) {
   });
 }
 
+// окно выхода (не NDI): где на экране стоит картинка таймера
+function placeOutputFrame() {
+  if (!isOutputWindow || isNdiFrame || !fullStage) return;
+  const o = state.out || DEFAULT_STATE.out, W = window.innerWidth, H = window.innerHeight, dpr = window.devicePixelRatio || 1;
+  let x = 0, y = 0, w = W, h = H;
+  if (o.fit === 'contain' || o.fit === 'cover') {
+    const k = o.fit === 'contain' ? Math.min(W / 16, H / 9) : Math.max(W / 16, H / 9);
+    w = 16 * k; h = 9 * k; x = (W - w) / 2; y = (H - h) / 2;
+  } else if (o.fit === 'exact' && o.rect) {
+    x = (o.rect.x || 0) / dpr; y = (o.rect.y || 0) / dpr; w = Math.max(1, o.rect.w || 1) / dpr; h = Math.max(1, o.rect.h || 1) / dpr;
+  }
+  const key = [x, y, w, h].map(v => Math.round(v * 10) / 10).join(',');
+  if (fullStage._frameKey === key) return;
+  fullStage._frameKey = key;
+  const cs = fullStage.container.style;
+  cs.position = 'absolute'; cs.left = x + 'px'; cs.top = y + 'px'; cs.width = w + 'px'; cs.height = h + 'px';
+}
+
 function renderStage(stageObj, data, nowMs) {
   if (!stageObj) return;
+  if (!stageObj.isMini) placeOutputFrame();
   const s = state.settings;
   const isMini = stageObj.isMini;
   const hostW = Math.round(stageObj.container.clientWidth || (isMini ? 320 : window.innerWidth));
@@ -2293,6 +2140,41 @@ function renderStage(stageObj, data, nowMs) {
 
   drawFx(stageObj, festiveOn ? data.festive : '', nyTh, nowMs, hostW, stageObj.container.clientHeight || hostW * 9 / 16);
   drawDial(stageObj, data, s, dialD, xPct, yPct, scaleX, scaleY, nowMs);
+  // затемнение и тестовая таблица (меню «Видеовыход»)
+  const o = state.out || DEFAULT_STATE.out;
+  const veilOn = !!o.black;
+  if (stageObj._veil !== veilOn) { stageObj._veil = veilOn; stageObj.veil.style.display = veilOn ? 'flex' : 'none'; }
+  const testKey = o.test ? hostW + 'x' + hostH : '';
+  if (stageObj._testKey !== testKey) {
+    stageObj._testKey = testKey;
+    stageObj.test.style.display = o.test ? 'block' : 'none';
+    if (o.test) drawTestPattern(stageObj.test, hostW, hostH);
+  }
+}
+
+// тестовая таблица: сетка, круг, диагонали, цветные полосы и разрешение в пикселях
+function drawTestPattern(c, W, H) {
+  const dpr = window.devicePixelRatio || 1, PW = Math.round(W * dpr), PH = Math.round(H * dpr);
+  c.width = PW; c.height = PH;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, PW, PH);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, dpr);
+  const n = 16, sx = PW / n, sy = PH / Math.max(1, Math.round(n * PH / PW));
+  g.beginPath();
+  for (let x = 0; x <= PW + 1; x += sx) { g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, PH); }
+  for (let y = 0; y <= PH + 1; y += sy) { g.moveTo(0, Math.round(y) + .5); g.lineTo(PW, Math.round(y) + .5); }
+  g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, 2 * dpr);
+  g.strokeRect(1, 1, PW - 2, PH - 2);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(PW, PH); g.moveTo(PW, 0); g.lineTo(0, PH); g.stroke();
+  g.beginPath(); g.arc(PW / 2, PH / 2, Math.min(PW, PH) * 0.45, 0, Math.PI * 2); g.stroke();
+  const bars = ['#ffffff', '#ffff00', '#00ffff', '#00ff00', '#ff00ff', '#ff0000', '#0000ff', '#000000'];
+  const bw = PW * 0.6 / bars.length, by = PH * 0.62, bh = PH * 0.1;
+  bars.forEach((col, i) => { g.fillStyle = col; g.fillRect(PW * 0.2 + i * bw, by, bw, bh); });
+  g.fillStyle = '#ffffff'; g.font = `800 ${Math.round(PH * 0.09)}px Inter, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(PW + ' × ' + PH, PW / 2, PH * 0.4);
+  g.font = `600 ${Math.round(PH * 0.035)}px Inter, Arial, sans-serif`;
+  g.fillText('ProStage Timer — тестовая таблица', PW / 2, PH * 0.5);
 }
 
 // ---------- Новый год: оформления, снег, гирлянда, шары, золото, сияние, салют и конфетти ----------
@@ -2624,54 +2506,239 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
   ctx.shadowBlur = 0; ctx.globalAlpha = 1;
 }
 
-function openExternalOutput() {
-  if (NATIVE) {
-    const scr = getSelectedScreenGeometry();
-    window.PS_NATIVE.openOutput(scr ? { x: scr.left, y: scr.top, width: scr.width, height: scr.height } : null);
-    setTimeout(broadcastState, 400);
-    return;
+// ======================= ВИДЕОВЫХОД — как в плеере VLP =======================
+// Кнопка в шапке «Видеовыход: выкл» → меню: дисплеи (щелчок — вывести во весь экран, ещё щелчок — выключить),
+// «Картинка на экране» (Вписать / Заполнить / Растянуть / Точно), «Затемнить», «Тестовая таблица»,
+// «Выключить экран · Ctrl+Shift+D» и блок NDI (вкл/выкл, имя, разрешение, кадры/с, альфа-канал, приёмники).
+const OUT = { open: false, display: null, info: null, win: null };
+let ndiStats = null, ndiPushTimer = null, ndiConnWas = 0, lastDisplays = [];
+const NDI_SIZES = ['1280x720', '1920x1080', '2560x1440', '3840x2160', '1080x1920'];
+const NDI_FPS = [24, 25, 29.97, 30, 50, 59.94, 60];
+const ndiEven = (v) => Math.max(16, Math.min(7680, Math.round((Number(v) || 0) / 2) * 2));
+function mk(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'text') e.textContent = v;
+    else e.setAttribute(k, v === true ? '' : v);
   }
-  const baseUrl = window.location.href.split('?')[0].split('#')[0];
-  const scr = getSelectedScreenGeometry();
-  const winFeatures = scr
-    ? `width=${Math.min(1280, scr.width || 1280)},height=${Math.min(720, scr.height || 720)},left=${scr.left || 0},top=${scr.top || 0},menubar=no,toolbar=no,location=no,status=no`
-    : 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no';
-  const win = window.open(baseUrl + '?output=1', 'ProStageOutputWindow', winFeatures);
-  if (win) {
-    if (scr && typeof scr.left === 'number' && typeof scr.top === 'number') {
-      try { win.moveTo(scr.left, scr.top); } catch (e) {}
-    }
-    win.focus();
-    setTimeout(broadcastState, 250);
-  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : String(c));
+  return e;
 }
+// добавить в меню, пропуская пустые места (иначе браузер напишет «null»)
+const add = (parent, ...kids) => parent.append(...kids.flat().filter((x) => x != null && x !== false && x !== ''));
+const segCtl = (cur, items, fn) => mk('div', { class: 'seg' }, items.map(([v, t]) => mk('button', { type: 'button', class: v === cur ? 'on' : '', onclick: () => fn(v) }, t)));
+function saveOutCfg() { broadcastState(); }
 
-function closeExternalOutput() {
+// дисплеи: в программе — от системы (с частотой и масштабом), в браузере — Window Management API, если разрешено
+async function listDisplays(ask) {
+  if (NATIVE) return (lastDisplays = await window.PS_NATIVE.displays());
+  if (!('getScreenDetails' in window)) return (lastDisplays = []);
+  try {
+    if (!ask) { const p = await navigator.permissions.query({ name: 'window-management' }); if (p.state !== 'granted') return (lastDisplays = null); }
+    const d = await window.getScreenDetails();
+    if (!listDisplays.watched) { listDisplays.watched = true; d.addEventListener('screenschange', () => { if (!document.getElementById('outMenu').hidden) renderOutMenu(); }); }
+    return (lastDisplays = d.screens.map((x, i) => ({
+      id: String(i), index: i + 1, label: x.label || 'Дисплей ' + (i + 1),
+      w: Math.round(x.width * (x.devicePixelRatio || 1)), h: Math.round(x.height * (x.devicePixelRatio || 1)), scale: x.devicePixelRatio || 1, hz: 0,
+      primary: !!x.isPrimary, current: x === d.currentScreen, bounds: { x: x.left, y: x.top, width: x.width, height: x.height }
+    })));
+  } catch (e) { return (lastDisplays = null); }
+}
+function updateOutBtn() {
+  const parts = [];
+  if (OUT.open) parts.push(OUT.info ? `экран ${OUT.info.index} · ${OUT.info.w}×${OUT.info.h}` : 'окно');
+  const n = state.ndi || DEFAULT_STATE.ndi;
+  if (NATIVE && n.enabled && ndiStats && ndiStats.on) parts.push('NDI' + (ndiStats.conn > 0 ? ' · ' + ndiStats.conn + ' приём.' : ''));
+  const b = document.getElementById('outBtn');
+  if (!b) return;
+  b.classList.toggle('live', parts.length > 0);
+  document.getElementById('outLabel').textContent = parts.length ? 'Выход: ' + parts.join(' + ') : 'Видеовыход: выкл';
+  const chip = document.getElementById('sync-status-label');
+  if (chip && Array.isArray(lastDisplays)) chip.textContent = 'Экранов: ' + lastDisplays.length;
+}
+async function renderOutMenu() {
+  const m = document.getElementById('outMenu');
+  const ds = await listDisplays(false);
+  m.replaceChildren();
+  // --- дисплеи
+  if (ds === null) {
+    add(m, mk('h4', {}, 'Дисплеи'),
+      mk('div', { class: 'hint' }, 'Браузеру нужно разрешение видеть дисплеи (Chrome или Edge).'),
+      mk('div', { class: 'row' }, mk('button', { class: 'btn', type: 'button', onclick: async () => { await listDisplays(true); renderOutMenu(); } }, 'Найти дисплеи'),
+        mk('button', { class: 'btn ghost', type: 'button', onclick: () => openOutWindow(null) }, 'Открыть окно выхода')));
+  } else {
+    add(m, mk('h4', {}, `Дисплеи — подключено ${ds.length}`));
+    for (const d of ds) {
+      const on = OUT.open && OUT.display === d.id;
+      add(m, mk('div', { class: 'disp' + (on ? ' on' : ''), title: on ? 'Сейчас вывод сюда. Нажмите, чтобы выключить' : 'Вывести сюда во весь экран', onclick: () => (on ? closeOut() : openOut(d)) },
+        mk('div', { class: 'scr' }, d.index),
+        mk('div', { style: 'flex:1;min-width:0' },
+          mk('div', {}, d.label + (d.primary ? ' (основной)' : '')),
+          mk('div', { class: 'dim' }, `${d.w}×${d.h}${d.scale && d.scale !== 1 ? ' · масштаб ' + Math.round(d.scale * 100) + '%' : ''}${d.hz ? ' · ' + Math.round(d.hz) + ' Гц' : ''}`),
+          d.current ? mk('div', { class: 'dim' }, 'здесь окно программы') : null),
+        on ? mk('span', { class: 'tag' }, 'ВЫХОД') : null));
+    }
+    if (ds.length < 2) add(m, mk('div', { class: 'hint' }, 'Подключите второй монитор, проектор или LED-процессор (HDMI / DP) — он сразу появится в этом списке.'));
+    if (!NATIVE) add(m, mk('div', { class: 'row' }, mk('button', { class: 'btn ghost', type: 'button', onclick: () => openOutWindow(null) }, 'Открыть окно выхода'),
+      mk('button', { class: 'btn ghost', type: 'button', onclick: () => { m.hidden = true; enterSingleOutput(); } }, 'Этот экран во весь экран')));
+  }
+  // --- картинка на экране
+  const o = state.out;
+  const dsp = OUT.info || (Array.isArray(ds) && (ds.find((d) => !d.current) || ds[0])) || null;
+  add(m, mk('h4', { style: 'margin-top:10px' }, 'Картинка на экране'),
+    segCtl(o.fit, [['contain', 'Вписать'], ['cover', 'Заполнить'], ['fill', 'Растянуть'], ['exact', 'Точно']], (v) => { o.fit = v; saveOutCfg(); renderOutMenu(); }),
+    o.fit === 'exact' ? null : mk('div', { class: 'hint' }, o.fit === 'fill' ? 'Таймер на весь экран.' : o.fit === 'contain' ? 'Кадр 16:9 целиком, по краям — чёрные поля.' : 'Кадр 16:9 на весь экран, лишнее обрезается.'));
+  if (o.fit === 'exact') {
+    const r = o.rect;
+    const ni = (k, label) => mk('label', { class: 'cx-f' }, mk('span', {}, label), mk('input', { type: 'number', value: r[k], step: 1, min: (k === 'w' || k === 'h') ? 1 : null,
+      oninput: (e) => { r[k] = Math.round(Number(e.target.value) || 0); if ((k === 'w' || k === 'h') && r[k] < 1) r[k] = 1; saveOutCfg(); } }));
+    add(m, mk('div', { class: 'exact' },
+        mk('div', { class: 'exact-g' }, mk('div', { class: 'exact-t' }, 'Размер'), ni('w', 'Ш'), ni('h', 'В')),
+        mk('div', { class: 'exact-g' }, mk('div', { class: 'exact-t' }, 'Позиция от левого верхнего угла'), ni('x', 'X'), ni('y', 'Y'))),
+      mk('div', { class: 'hint' }, `В пикселях экрана${dsp ? ` (${dsp.w}×${dsp.h})` : ''}. Таймер встаёт точно в этот прямоугольник.`),
+      mk('div', { class: 'row' }, mk('button', { class: 'btn ghost', type: 'button', onclick: () => { o.rect = { x: 0, y: 0, w: dsp ? dsp.w : 1920, h: dsp ? dsp.h : 1080 }; saveOutCfg(); renderOutMenu(); } }, 'Во весь экран')));
+  }
+  const live = OUT.open || ((state.ndi || {}).enabled && NATIVE);
+  add(m, mk('div', { class: 'row' },
+    mk('button', { class: 'btn' + (o.black ? ' danger' : ' ghost'), type: 'button', disabled: !live, onclick: () => { o.black = !o.black; saveOutCfg(); renderOutMenu(); } }, o.black ? '■ Убрать чёрный' : '■ Затемнить'),
+    mk('button', { class: 'btn' + (o.test ? ' danger' : ' ghost'), type: 'button', disabled: !live, onclick: () => { o.test = !o.test; saveOutCfg(); renderOutMenu(); } }, 'Тестовая таблица'),
+    OUT.open ? mk('button', { class: 'btn danger', type: 'button', title: 'Ctrl+Shift+D (⌘+Shift+D на Mac) — работает, даже если выход закрыл программу', onclick: closeOut }, 'Выключить экран · Ctrl+Shift+D') : null));
+  add(m, mk('div', { class: 'hint' }, 'Если выход закрыл программу — Ctrl+Shift+D (⌘+Shift+D на Mac) или Esc выключит его.'));
+  add(m, ndiBlock());
+}
+// ---- NDI — как в VLP
+function ndiBlock() {
+  const n = state.ndi, st = ndiStats;
+  const box = mk('div', {}, mk('h4', { style: 'margin-top:12px' }, 'NDI — вывод в сеть'));
+  if (!NATIVE) {
+    add(box, mk('div', { class: 'hint' }, 'NDI работает в программе для Windows и Mac — браузер не умеет отдавать поток NDI.'),
+      mk('div', { class: 'row' }, mk('a', { class: 'btn ghost', href: 'https://slavahoh1976-ops.github.io/prostage-timer/download/', target: '_blank', rel: 'noopener' }, 'Скачать программу')));
+    return box;
+  }
+  if (st && st.available === false) { add(box, mk('div', { class: 'hint' }, 'NDI недоступен' + (st.err ? ': ' + st.err : '') + '.')); return box; }
+  const restart = () => { if (n.enabled) ndiPush(); };
+  const on = !!(n.enabled && st && st.on);
+  const sizeSel = !n.custom && NDI_SIZES.includes(n.width + 'x' + n.height) ? n.width + 'x' + n.height : 'custom';
+  add(box, 
+    mk('div', { class: 'inline' },
+      mk('button', { class: 'btn ' + (n.enabled ? 'danger' : ''), type: 'button', onclick: () => { n.enabled = !n.enabled; broadcastState(); ndiPush(); renderOutMenu(); } }, n.enabled ? '■ Выключить NDI' : '▶ Включить NDI'),
+      mk('span', { class: on ? 'ok' : 'dim' }, on ? `${st.name || n.sourceName} · приёмников: ${Math.max(0, st.conn)}` : n.enabled ? (st && st.err ? 'ошибка: ' + st.err : 'запускается…') : 'выключен')),
+    mk('div', { class: 'grid2' },
+      mk('label', { class: 'f' }, 'Имя источника', mk('input', { type: 'text', value: n.sourceName, onchange: (e) => { n.sourceName = e.target.value.trim() || 'ProStage Timer'; broadcastState(); restart(); renderOutMenu(); } })),
+      mk('label', { class: 'f' }, 'Разрешение', (() => {
+        const sel = mk('select', { onchange: (e) => { const v = e.target.value; if (v === 'custom') n.custom = true; else { const [w, h] = v.split('x').map(Number); n.width = w; n.height = h; n.custom = false; } broadcastState(); restart(); renderOutMenu(); } },
+          NDI_SIZES.map((x) => mk('option', { value: x }, x.replace('x', '×'))), mk('option', { value: 'custom' }, 'Своё…'));
+        sel.value = sizeSel; return sel;
+      })())),
+    sizeSel === 'custom' ? mk('div', { class: 'grid2' },
+      mk('label', { class: 'f' }, 'Ширина, px', mk('input', { type: 'number', min: 16, max: 7680, step: 2, value: n.width, onchange: (e) => { n.width = ndiEven(e.target.value); n.custom = true; broadcastState(); restart(); renderOutMenu(); } })),
+      mk('label', { class: 'f' }, 'Высота, px', mk('input', { type: 'number', min: 16, max: 7680, step: 2, value: n.height, onchange: (e) => { n.height = ndiEven(e.target.value); n.custom = true; broadcastState(); restart(); renderOutMenu(); } }))) : null,
+    mk('div', { class: 'grid2' },
+      mk('label', { class: 'f' }, 'Кадров/с', (() => { const sel = mk('select', { onchange: (e) => { n.fps = Number(e.target.value); broadcastState(); restart(); } }, NDI_FPS.map((x) => mk('option', { value: String(x) }, String(x)))); sel.value = String(n.fps || 30); return sel; })())),
+    mk('label', { class: 'ck' }, mk('input', { type: 'checkbox', checked: !!n.alpha, onchange: (e) => { n.alpha = e.target.checked; broadcastState(); restart(); renderOutMenu(); } }), 'Альфа-канал'),
+    mk('div', { class: 'hint' }, n.alpha ? 'Фон уходит в NDI прозрачным: vMix, OBS и Resolume получат цифры поверх своей картинки.' : 'Фон уходит в NDI как на экране.'),
+    mk('div', { class: 'hint' }, 'Источник виден в Resolume, vMix, OBS, NDI Studio Monitor в этой же сети. «Затемнить» и «Тестовая таблица» действуют и на NDI.'));
+  return box;
+}
+function ndiPush(debounce) {
+  if (!NATIVE || isOutputWindow) return;
+  clearTimeout(ndiPushTimer);
+  ndiPushTimer = setTimeout(() => {
+    const n = state.ndi || DEFAULT_STATE.ndi;
+    window.PS_NATIVE.ndi(n.enabled ? { name: n.sourceName, width: n.width, height: n.height, fps: n.fps, alpha: !!n.alpha } : null)
+      .then(st => { ndiStats = st; updateOutBtn(); })
+      .catch(e => { ndiStats = { on: false, err: String(e && e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') }; updateOutBtn(); psToast('NDI: ' + ndiStats.err, true); if (!document.getElementById('outMenu').hidden) renderOutMenu(); });
+  }, debounce ? 500 : 0);
+}
+function ndiPoll() {
+  window.PS_NATIVE.ndiStats().then((st) => {
+    const prevOn = ndiStats && ndiStats.on, prevConn = ndiStats ? ndiStats.conn : 0;
+    ndiStats = Object.assign({}, ndiStats || {}, st);
+    if (st.on && st.conn > ndiConnWas && st.conn > 0) psToast(`NDI: подключился приёмник (${st.conn})`);
+    ndiConnWas = Math.max(0, st.conn || 0);
+    updateOutBtn();
+    if ((prevOn !== st.on || prevConn !== st.conn) && !document.getElementById('outMenu').hidden) renderOutMenu();
+  }).catch(() => {});
+}
+// ---- вывод на дисплей
+async function openOut(d) {
+  if (d.current) {
+    const ok = await psDialog('Вывести на этот же экран?', 'Окно выхода закроет программу целиком. Погасить выход: Ctrl+Shift+D (⌘+Shift+D на Mac) или Esc.', 'Вывести', 'Отмена');
+    if (!ok) return;
+  }
+  if (NATIVE) {
+    const r = await window.PS_NATIVE.openOutput(d.id);
+    if (!r || !r.ok) { psToast((r && r.error) || 'Не удалось открыть выход', true); return; }
+    OUT.open = true; OUT.display = d.id; OUT.info = d;
+  } else {
+    if (!openOutWindow(d)) return;
+    OUT.display = d.id; OUT.info = d;
+  }
+  state.out.test = false;
+  broadcastState();
+  updateOutBtn();
+  document.getElementById('outMenu').hidden = true;
+}
+// браузер: окно выхода (на выбранном дисплее — двойной щелчок или F в нём разворачивает во весь экран)
+function openOutWindow(d) {
+  const url = window.location.href.split('?')[0].split('#')[0] + '?output=1';
+  const b = d && d.bounds;
+  const feat = b ? `popup,left=${b.x},top=${b.y},width=${b.width},height=${b.height}` : 'popup,width=1280,height=720';
+  const w = window.open(url, 'ProStageOutputWindow', feat);
+  if (!w) { psToast('Браузер не дал открыть окно — разрешите всплывающие окна для этой страницы', true); return false; }
+  OUT.win = w; OUT.open = true;
+  if (!d) { OUT.display = null; OUT.info = null; }
+  try { w.focus(); } catch (e) { /* нет */ }
+  setTimeout(broadcastState, 300);
+  clearInterval(openOutWindow.t);
+  openOutWindow.t = setInterval(() => { if (!OUT.win || OUT.win.closed) { clearInterval(openOutWindow.t); OUT.win = null; OUT.open = false; OUT.display = null; OUT.info = null; updateOutBtn(); } }, 700);
+  updateOutBtn();
+  return true;
+}
+function closeOut() {
   if (NATIVE) window.PS_NATIVE.closeOutput();
+  else if (OUT.win && !OUT.win.closed) { try { OUT.win.close(); } catch (e) { /* нет */ } }
+  OUT.open = false; OUT.display = null; OUT.info = null; OUT.win = null;
+  updateOutBtn();
+  if (!document.getElementById('outMenu').hidden) renderOutMenu();
+}
+// Ctrl+Shift+D в пульте — выключить экран и NDI
+function outAllOff() {
+  closeOut();
+  if (state.ndi && state.ndi.enabled) { state.ndi.enabled = false; broadcastState(); ndiPush(); }
+  psToast('Видеовыход и NDI выключены (Ctrl+Shift+D)');
 }
 
 async function enterSingleOutput() {
-  document.body.classList.add('output-mode');
-  const scr = getSelectedScreenGeometry();
-  try {
-    if (scr && document.documentElement.requestFullscreen) {
-      await document.documentElement.requestFullscreen({ screen: scr });
-      return;
-    }
-  } catch (e) {}
+  document.body.classList.add('output-mode', 'single-out');
+  const hint = document.getElementById('output-hint');
+  if (hint) hint.textContent = 'Esc, Ctrl+Shift+D или кнопка справа вверху — вернуться в пульт • F — полный экран';
   if (document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => {});
   }
 }
 
+// браузер сам выходит из полного экрана по Esc и не отдаёт странице нажатие — тогда возвращаем пульт здесь
+let fsKeepOutput = false; // выход из полного экрана клавишей F — остаться в режиме выхода (окном)
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement || isOutputWindow) return;
+  if (fsKeepOutput) { fsKeepOutput = false; return; }
+  if (document.body.classList.contains('output-mode')) exitSingleOutput();
+});
+
 function exitSingleOutput() {
-  document.body.classList.remove('output-mode');
+  document.body.classList.remove('output-mode', 'single-out');
+  document.body.style.cursor = '';
   if (document.fullscreenElement && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
 }
 
 function toggleFullscreen() {
+  if (document.fullscreenElement) fsKeepOutput = true;
   if (!document.fullscreenElement) {
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -2779,9 +2846,23 @@ window.addEventListener('keydown', (e) => {
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
 
+  // Ctrl+Shift+D (⌘+Shift+D) — выключить видеовыход и NDI, как в VLP и Resolume
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyD') {
+    e.preventDefault();
+    if (isOutputWindow) { if (NATIVE && window.PS_NATIVE.closeOutput) window.PS_NATIVE.closeOutput(); }
+    else if (document.body.classList.contains('output-mode')) exitSingleOutput();
+    else outAllOff();
+    return;
+  }
+  if (e.key === 'Escape' && !isOutputWindow) {
+    const m = document.getElementById('outMenu');
+    if (m && !m.hidden) { m.hidden = true; return; }
+  }
   if (e.key === 'Escape') {
     if (isOutputWindow) {
-      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      // как в VLP: Esc на выходе гасит выход (в программе) или выходит из полного экрана (в браузере)
+      if (NATIVE && window.PS_NATIVE.closeOutput) window.PS_NATIVE.closeOutput();
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     } else if (document.body.classList.contains('output-mode')) {
       exitSingleOutput();
     }
@@ -2932,19 +3013,28 @@ async function runUpdate() {
   } else {
     const miniHost = document.getElementById('mini-preview-host');
     miniStage = createStageDOM(miniHost, true);
-    // список мониторов: в программе — сразу; в браузере — только если разрешение уже дано (без всплывающего запроса)
-    if (NATIVE) refreshMonitorsList();
-    else if (navigator.permissions && 'getScreenDetails' in window) {
-      navigator.permissions.query({ name: 'window-management' }).then(r => { if (r.state === 'granted') refreshMonitorsList(); }).catch(() => {});
-    }
+    // меню «Видеовыход» — как в VLP
+    const outMenu = document.getElementById('outMenu');
+    document.getElementById('outBtn').onclick = (e) => { e.stopPropagation(); outMenu.hidden = !outMenu.hidden; if (!outMenu.hidden) renderOutMenu(); };
+    document.addEventListener('click', (e) => { if (!outMenu.hidden && !outMenu.contains(e.target) && document.body.contains(e.target)) outMenu.hidden = true; });
+    listDisplays(false).then(updateOutBtn);
     verUi();
     document.getElementById('ps-ver').onclick = () => (updInfo ? askUpdate() : checkUpdate(true));
     if (NATIVE) {
       if (state.ndi && state.ndi.enabled) ndiPush();
-      setInterval(() => { window.PS_NATIVE.ndiStats().then(st => { ndiStats = st; ndiUi(); }).catch(() => {}); }, 1000);
-      window.PS_NATIVE.onOutputState((open) => {
-        const btn = document.getElementById('btn-close-output');
-        if (btn) btn.hidden = !open;
+      setInterval(ndiPoll, 1000);
+      window.PS_NATIVE.onOutputState((st) => {
+        OUT.open = !!(st && st.open);
+        OUT.display = OUT.open ? st.displayId : null;
+        if (!OUT.open) OUT.info = null;
+        else if (!OUT.info || OUT.info.id !== st.displayId) OUT.info = (lastDisplays || []).find((d) => d.id === st.displayId) || null;
+        updateOutBtn();
+        if (!outMenu.hidden) renderOutMenu();
+      });
+      window.PS_NATIVE.onDisplayEvent((ev) => {
+        if (ev.kind === 'added') psToast('Подключён дисплей: ' + ev.label);
+        if (ev.kind === 'removed') psToast('Отключён дисплей: ' + ev.label, true);
+        listDisplays(false).then(() => { updateOutBtn(); if (!outMenu.hidden) renderOutMenu(); });
       });
     }
     if (NATIVE || location.protocol === 'file:') {

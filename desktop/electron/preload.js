@@ -22,11 +22,16 @@ window.getScreenDetails = async () => { await ready; return details; };
 
 window.PS_NATIVE = {
   platform: process.platform === "darwin" ? "mac" : "windows",
-  openOutput: (b) => ipcRenderer.send("ps-output-open", b ? { x: b.x | 0, y: b.y | 0, width: b.width | 0, height: b.height | 0 } : null),
+  // видеовыход — как в VLP
+  displays: () => ipcRenderer.invoke("ps-displays-info"),
+  openOutput: (id) => ipcRenderer.invoke("ps-output-open", String(id)),
   closeOutput: () => ipcRenderer.send("ps-output-close"),
-  onOutputState: (fn) => { ipcRenderer.removeAllListeners("ps-output-state"); ipcRenderer.on("ps-output-state", (e, open) => fn(!!open)); },
-  ndi: (cfg) => ipcRenderer.invoke("ps-ndi", cfg ? { name: String(cfg.name || ""), width: cfg.width | 0, height: cfg.height | 0, fps: cfg.fps | 0, alpha: !!cfg.alpha } : null),
+  onOutputState: (fn) => { ipcRenderer.removeAllListeners("ps-output-state"); ipcRenderer.on("ps-output-state", (e, st) => fn(st || { open: false })); },
+  onDisplayEvent: (fn) => { ipcRenderer.removeAllListeners("ps-display-event"); ipcRenderer.on("ps-display-event", (e, ev) => fn(ev || {})); },
+  // NDI
+  ndi: (cfg) => ipcRenderer.invoke("ps-ndi", cfg ? { name: String(cfg.name || ""), width: cfg.width | 0, height: cfg.height | 0, fps: Number(cfg.fps) || 30, alpha: !!cfg.alpha } : null),
   ndiStats: () => ipcRenderer.invoke("ps-ndi-stats"),
+  // обновление
   updateKind: () => ipcRenderer.invoke("ps-update-kind"),
   update: (u) => ipcRenderer.invoke("ps-update", { url: String(u.url), name: String(u.name), sha256: String(u.sha256 || "") }),
   onUpdateProgress: (fn) => { ipcRenderer.removeAllListeners("ps-update-progress"); ipcRenderer.on("ps-update-progress", (e, p) => fn(p)); }
