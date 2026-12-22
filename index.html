@@ -87,6 +87,8 @@
   }
 
   /* Кастомный color input */
+  .ps-chip { padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 999px; border: 1px solid #334155; background: #0b101b; color: #cbd5e1; cursor: pointer; }
+  .ps-chip:hover { background: #1e293b; color: #fff; }
   input[type="color"] {
     -webkit-appearance: none;
     border: none;
@@ -391,7 +393,10 @@
             <option value="down">Обратный отсчёт (Таймер)</option>
             <option value="up">Прямой отсчёт (Секундомер)</option>
             <option value="clock">Текущее системное время (Часы)</option>
+            <option value="workday">До конца рабочего дня 💼</option>
+            <option value="week">До конца рабочей недели 🎉</option>
             <option value="newyear">До Нового года 🎄</option>
+            <option value="custom">Своё событие ✏️</option>
           </select>
         </div>
 
@@ -446,28 +451,46 @@
         <!-- Новый год -->
         <div id="block-newyear" class="hidden flex-col gap-2.5 bg-[#0b101b]/70 border border-slate-800/90 rounded-lg p-2.5">
           <div id="ny-info" class="text-xs text-slate-300">Отсчёт до 1 января по часам компьютера</div>
+          <div id="ev-work-row" class="hidden flex-col gap-1">
+            <label class="text-xs text-slate-400">Конец рабочего дня (Пн–Пт)</label>
+            <input type="time" id="cfg-ev-end" value="18:00" onchange="syncFromInputs()" class="w-full bg-[#131b2b] border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div id="ev-at-row" class="hidden flex-col gap-1">
+            <label class="text-xs text-slate-400">Дата и время события</label>
+            <input type="datetime-local" id="cfg-ev-at" onchange="syncFromInputs()" class="w-full bg-[#131b2b] border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-blue-500">
+          </div>
           <div class="flex flex-col gap-1">
             <label class="text-xs text-slate-400">Текст над отсчётом ({год} — номер года)</label>
             <input type="text" id="cfg-ny-title" oninput="syncFromInputs()" placeholder="ДО НОВОГО {год} ГОДА" class="w-full bg-[#131b2b] border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-blue-500">
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-xs text-slate-400">Поздравление в полночь</label>
+            <label id="lbl-ny-greet" class="text-xs text-slate-400">Поздравление в полночь</label>
             <input type="text" id="cfg-ny-greet" oninput="syncFromInputs()" placeholder="С НОВЫМ ГОДОМ!" class="w-full bg-[#131b2b] border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-blue-500">
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="flex flex-col gap-1">
               <label class="text-xs text-slate-400">Оформление</label>
               <select id="cfg-ny-theme" onchange="syncFromInputs()" class="w-full bg-[#131b2b] border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
-                <option value="night">Зимняя ночь</option>
-                <option value="tree">Ёлочная</option>
-                <option value="gold">Золото и шампанское</option>
-                <option value="aurora">Северное сияние</option>
-                <option value="santa">Дед Мороз</option>
-                <option value="plain">Без оформления</option>
+                <option value="night" data-g="ny">Зимняя ночь</option>
+                <option value="tree" data-g="ny">Ёлочная</option>
+                <option value="gold" data-g="ny">Золото и шампанское</option>
+                <option value="aurora" data-g="ny">Северное сияние</option>
+                <option value="santa" data-g="ny">Дед Мороз</option>
+                <option value="office" data-g="of">Офис: летят бумажки</option>
+                <option value="friday" data-g="of">Пятница-дискотека</option>
+                <option value="coffee" data-g="of">Кофе-брейк</option>
+                <option value="excel" data-g="of">Квартальный отчёт</option>
+                <option value="monday" data-g="of">Понедельник, дождик</option>
+                <option value="balloons" data-g="ev">Праздник: воздушные шары</option>
+                <option value="premiere" data-g="ev">Премьера: прожекторы</option>
+                <option value="synth" data-g="ev">Неоновый закат</option>
+                <option value="space" data-g="ev">Космос: полёт сквозь звёзды</option>
+                <option value="fiesta" data-g="ev">Конфетти</option>
+                <option value="plain" data-g="all">Без оформления</option>
               </select>
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-xs text-slate-400">Праздник после полуночи</label>
+              <label id="lbl-ny-party" class="text-xs text-slate-400">Праздник после полуночи</label>
               <select id="cfg-ny-party" onchange="syncFromInputs()" class="w-full bg-[#131b2b] border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
                 <option value="5">5 минут</option>
                 <option value="15">15 минут</option>
@@ -555,6 +578,9 @@
         </button>
         <button onclick="activateTab('tab-final', this)" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
           📊 Заголовок, Прогресс и Финал
+        </button>
+        <button onclick="activateTab('tab-presets', this)" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
+          💾 Мои настройки
         </button>
         <button onclick="activateTab('tab-schedule', this)" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
           ⚙️ Клавиши, Автостарт и Профили
@@ -701,15 +727,23 @@
                 <option value="segments">12 сегментов по 5 секунд</option>
                 <option value="pie">Сектор с заливкой</option>
                 <option value="radar">Радар</option>
+                <optgroup id="dial-hands-group" label="Со стрелками — режимы «Часы» и «Прямой отсчёт»">
+                  <option value="h_classic">Стрелки: классика</option>
+                  <option value="h_roman">Стрелки: римские цифры</option>
+                  <option value="h_station">Стрелки: вокзальные</option>
+                  <option value="h_minimal">Стрелки: минимал</option>
+                  <option value="h_neon">Стрелки: неон</option>
+                </optgroup>
               </select>
             </div>
-            <div class="flex flex-col gap-1.5">
+            <div id="dial-dir-row" class="flex flex-col gap-1.5">
               <label class="text-xs text-slate-400">Ход часов</label>
               <select id="cfg-dial-dir" onchange="syncFromInputs()" class="w-full bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
                 <option value="cw">Как секундная стрелка — по часовой, от начала к концу</option>
                 <option value="ccw">Убывает — показывать оставшиеся секунды</option>
               </select>
             </div>
+            <div id="dial-hands-row" class="hidden md:col-span-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">Часы со стрелками идут только вперёд, поэтому работают в режимах «Часы» (текущее время) и «Прямой отсчёт». В этом режиме они не показываются — выберите другой вид часов.</div>
           </div>
           <div class="flex flex-col gap-2">
             <div class="flex justify-between text-xs">
@@ -718,7 +752,37 @@
             </div>
             <input type="range" id="cfg-dial-scale" min="20" max="100" step="1" value="85" oninput="syncFromInputs()">
           </div>
-          <p class="text-xs text-slate-400 leading-relaxed">Часы и цифры настраиваются отдельно: размер цифр — ползунком «Размер цифр», размер часов — здесь. Цвет часов меняется вместе с зоной.</p>
+          <div id="dial-colors" class="flex flex-col gap-2.5">
+            <div class="text-[11px] font-bold tracking-wider uppercase text-slate-400">Цвет циферблата</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div class="bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">Деления, цифры и стрелки</span>
+                <input type="color" id="cfg-dial-ink" value="#ffffff" oninput="syncFromInputs()">
+              </div>
+              <div class="bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <label class="flex items-center gap-2 text-slate-300 cursor-pointer select-none"><input type="checkbox" id="cfg-dial-acc-auto" onchange="syncFromInputs()" checked> Акцент как у цифр</label>
+                <input type="color" id="cfg-dial-acc" value="#39cfe2" oninput="syncFromInputs()" title="Секундная стрелка, бегущие точки, заливка">
+              </div>
+              <div class="bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">Заливка циферблата</span>
+                <input type="color" id="cfg-dial-face" value="#1e293b" oninput="syncFromInputs()">
+              </div>
+              <div class="bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 flex flex-col gap-1 text-xs">
+                <div class="flex justify-between"><span class="text-slate-300">Непрозрачность заливки</span><span id="val-dial-face-a" class="font-bold text-slate-200 font-mono">0%</span></div>
+                <input type="range" id="cfg-dial-face-a" min="0" max="100" step="1" value="0" oninput="syncFromInputs()">
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] text-slate-500 self-center mr-1">Быстро:</span>
+              <button type="button" onclick="dialPalette('#ffffff','','#000000',0)" class="ps-chip">Белый</button>
+              <button type="button" onclick="dialPalette('#f6d38a','#ffb648','#2a1c08',55)" class="ps-chip">Золото</button>
+              <button type="button" onclick="dialPalette('#bfefff','#39cfe2','#06202a',60)" class="ps-chip">Лёд</button>
+              <button type="button" onclick="dialPalette('#ffd0f4','#ff3bd4','#1c0526',60)" class="ps-chip">Неон</button>
+              <button type="button" onclick="dialPalette('#111111','#d0171d','#f4f4f4',90)" class="ps-chip">Светлый</button>
+              <button type="button" onclick="dialPalette('#c8ffd9','#2ee68a','#04170c',60)" class="ps-chip">Зелёный</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Часы и цифры настраиваются отдельно: размер цифр — ползунком «Размер цифр», размер часов — здесь. «Акцент как у цифр» — секундная стрелка меняет цвет вместе с зоной (жёлтый, красный).</p>
         </div>
 
         <!-- Блок 3: РАЗМЕР И ПОЗИЦИЯ НА ЭКРАНЕ -->
@@ -916,6 +980,28 @@
       </section>
 
       <!-- ВКЛАДКА 4: КЛАВИШИ, АВТОСТАРТ И ПРОФИЛИ -->
+      <section id="tab-presets" class="tab-section hidden flex-col gap-4">
+        <div class="bg-[#131b2b] border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-blue-400">СОХРАНИТЬ ТЕКУЩИЕ НАСТРОЙКИ</div>
+          <div class="text-xs text-slate-400">Сохраняется всё: режим, время, шрифты, цвета, оформление, часы, тексты событий, автостарт, NDI. Потом одной кнопкой возвращаете как было.</div>
+          <div class="flex gap-2">
+            <input id="pr-name" type="text" placeholder="Название, например «Конференция, большой зал»" onkeydown="if(event.key==='Enter')presetSave()" class="flex-1 min-w-0 bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
+            <button onclick="presetSave()" class="px-4 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-500 rounded-lg text-white transition cursor-pointer whitespace-nowrap">💾 Сохранить</button>
+          </div>
+        </div>
+        <div class="bg-[#131b2b] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-[11px] font-bold tracking-wider uppercase text-blue-400">СОХРАНЁННЫЕ</div>
+            <div class="flex gap-2">
+              <button onclick="presetExportAll()" class="px-3 py-2 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition cursor-pointer">⬇ Сохранить в файл</button>
+              <button onclick="document.getElementById('pr-file').click()" class="px-3 py-2 text-xs font-semibold bg-[#0b101b] hover:bg-slate-800 border border-slate-700 rounded-lg text-slate-300 transition cursor-pointer">⬆ Загрузить из файла</button>
+              <input id="pr-file" type="file" accept=".json,application/json" class="hidden" onchange="presetImport(this)">
+            </div>
+          </div>
+          <div id="pr-list" class="flex flex-col gap-2"></div>
+        </div>
+      </section>
+
       <section id="tab-schedule" class="tab-section hidden flex-col gap-4">
         <div class="bg-[#131b2b] border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
           <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
@@ -988,7 +1074,7 @@ const STORAGE_KEY = 'prostage_timer_v3_built_state';
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('prostage_timer_v3_built_bc') : null;
 const isOutputWindow = new URLSearchParams(window.location.search).get('output') === '1';
 // Версия программы — совпадает с файлом VERSION в репозитории (сборка проверяет)
-const PS_VERSION = "3.4.2", PS_REPO = "slavahoh1976-ops/prostage-timer";
+const PS_VERSION = "3.5.0", PS_REPO = "slavahoh1976-ops/prostage-timer";
 // Настольная версия (Windows / Mac): оболочка даёт мост PS_NATIVE — дисплеи, окно выхода, обновление
 const NATIVE = !!(window.PS_NATIVE);
 // Кадр для NDI: окно выхода, которое оболочка рисует в память. alpha=1 — прозрачный фон.
@@ -1067,7 +1153,14 @@ const DEFAULT_STATE = {
     nyGreet: 'С НОВЫМ ГОДОМ!',
     nyPartyMin: 30,
     nyFinal: true,
+    workEnd: '18:00',
+    ev: {},
     dial: 'none',
+    dialInk: '#ffffff',
+    dialAccAuto: true,
+    dialAcc: '#39cfe2',
+    dialFace: '#1e293b',
+    dialFaceA: 0,
     dialScale: 85,
     dialDir: 'cw',
     rev: 2,
@@ -1082,7 +1175,7 @@ let miniStage = null;
 let fullStage = null;
 let detectedScreens = [];
 let cursorHideTimeout = null;
-let nyBeepYear = 0;
+let lastEvPhase = '';
 
 function pad2(n) {
   return String(Math.floor(Math.abs(n))).padStart(2, '0');
@@ -1237,10 +1330,67 @@ function onFontPresetChanged() {
   syncFromInputs();
 }
 
-function setIfIdle(id, v) {
+function setIfIdle(id, v, force) {
   const el = document.getElementById(id);
-  if (el && document.activeElement !== el && el.value !== v) el.value = v;
+  if (el && (force || document.activeElement !== el) && el.value !== v) el.value = v;
 }
+let evFormMode = '';
+// ---- «Событийные» режимы: рабочий день, рабочая неделя, своё событие, Новый год — общий механизм
+const EV_MODES = ['workday', 'week', 'custom', 'newyear'];
+const isEvMode = (m) => EV_MODES.includes(m);
+// какие оформления видны в режиме: новогодние — только «До Нового года», офисные — рабочий день и неделя, своё событие — все
+const EV_GROUP = { newyear: ['ny'], workday: ['of'], week: ['of'], custom: ['ev'] };
+const EV_THEME_DEF = { newyear: 'night', workday: 'office', week: 'friday', custom: 'balloons' };
+const evThemeOk = (mode, th) => th === 'plain' || !!(NY_THEMES[th] && (EV_GROUP[mode] || []).includes(NY_THEMES[th].g));
+const EV_DEF = {
+  workday: { title: 'ДО КОНЦА РАБОЧЕГО ДНЯ', greet: 'ВСЁ, ПО ДОМАМ! 🏃', theme: 'office', party: 15, final: true },
+  week:    { title: 'ДО ВЫХОДНЫХ ДЕРЖИМСЯ', greet: 'УРА, ВЫХОДНЫЕ! 🎉', theme: 'friday', party: 30, final: true },
+  custom:  { title: 'ДО СОБЫТИЯ', greet: 'НАЧАЛОСЬ! 🎉', theme: 'balloons', party: 30, final: true, at: '' }
+};
+const EV_INFO = {
+  workday: 'Отсчёт до конца рабочего дня (Пн–Пт) по часам компьютера. Вечером и в выходные — заставка «отдыхаем».',
+  week: 'Отсчёт до пятницы, до конца рабочего дня, по часам компьютера. В выходные — заставка «выходные».',
+  custom: 'Свой текст, своя дата и время. После наступления — поздравление.',
+  newyear: ''
+};
+function evCfg(s, mode) {
+  if (mode === 'newyear') {
+    let theme = s.nyTheme || (s.nyDecor === false ? 'plain' : 'night');
+    if (!evThemeOk('newyear', theme)) theme = 'night';
+    return { title: s.nyTitle == null ? 'ДО НОВОГО {год} ГОДА' : s.nyTitle, greet: s.nyGreet == null ? 'С НОВЫМ ГОДОМ!' : s.nyGreet, theme, party: s.nyPartyMin || 30, final: s.nyFinal !== false };
+  }
+  const c = Object.assign({}, EV_DEF[mode], (s.ev || {})[mode] || {});
+  if (!evThemeOk(mode, c.theme)) c.theme = EV_THEME_DEF[mode];
+  if (mode === 'custom' && !c.at) { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0); c.at = localDT(d); }
+  return c;
+}
+function evSet(s, mode, v) {
+  if (mode === 'newyear') { s.nyTitle = v.title; s.nyGreet = v.greet; s.nyTheme = v.theme; s.nyPartyMin = v.party; s.nyFinal = v.final; s.nyDecor = v.theme !== 'plain'; return; }
+  s.ev = s.ev || {};
+  s.ev[mode] = Object.assign({}, s.ev[mode] || {}, v);
+}
+const localDT = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+// когда событие было в последний раз и когда будет следующее; rest — «отдыхаем» (вечер, выходные, после своего события)
+function evTimes(mode, s, v) {
+  const d = new Date(v);
+  if (mode === 'newyear') { const y = d.getFullYear(); return { last: new Date(y, 0, 1).getTime(), next: new Date(y + 1, 0, 1).getTime(), rest: false }; }
+  if (mode === 'custom') { const at = Date.parse(evCfg(s, 'custom').at); if (!isFinite(at)) return { last: null, next: null, rest: false, none: true }; return { last: at <= v ? at : null, next: at > v ? at : null, rest: at <= v }; }
+  const [eh, em] = String(s.workEnd || '18:00').split(':').map((x) => parseInt(x, 10) || 0);
+  const endOf = (y, m, dd) => new Date(y, m, dd, eh, em, 0, 0).getTime();
+  const isEnd = (dt) => (mode === 'week' ? dt.getDay() === 5 : dt.getDay() >= 1 && dt.getDay() <= 5);
+  let last = null, next = null;
+  for (let i = -15; i <= 15; i++) {
+    const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+    if (!isEnd(dt)) continue;
+    const e = endOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    if (e <= v) last = e; else if (next === null) next = e;
+  }
+  const wd = d.getDay(), todayEnd = endOf(d.getFullYear(), d.getMonth(), d.getDate());
+  const weekend = wd === 0 || wd === 6;
+  const rest = mode === 'workday' ? (weekend || v >= todayEnd) : (weekend || (wd === 5 && v >= todayEnd));
+  return { last, next, rest, weekend };
+}
+
 function nyRehearsing() { return !!(state.nyRehearsal && Date.now() < state.nyRehearsal.until); }
 function nyRehearse() {
   state.nyRehearsal = nyRehearsing() ? null : { t0: Date.now(), until: Date.now() + 40000 };
@@ -1253,7 +1403,7 @@ function syncControlsFromState() {
   const s = state.settings;
   const isUp = state.mode === 'up';
   const isClock = state.mode === 'clock';
-  const isNY = state.mode === 'newyear';
+  const isNY = isEvMode(state.mode);
 
   document.getElementById('ctrl-mode').value = state.mode;
 
@@ -1266,14 +1416,20 @@ function syncControlsFromState() {
   const modeTag = document.getElementById('preview-mode-tag');
 
   if (modeTag) {
-    modeTag.textContent = isNY ? 'НОВЫЙ ГОД' : isClock ? 'ЧАСЫ' : (isUp ? 'ПРЯМОЙ ОТСЧЁТ' : 'ОБРАТНЫЙ ОТСЧЁТ');
+    modeTag.textContent = isNY ? ({ workday: 'РАБОЧИЙ ДЕНЬ', week: 'РАБОЧАЯ НЕДЕЛЯ', custom: 'СВОЁ СОБЫТИЕ', newyear: 'НОВЫЙ ГОД' })[state.mode] : isClock ? 'ЧАСЫ' : (isUp ? 'ПРЯМОЙ ОТСЧЁТ' : 'ОБРАТНЫЙ ОТСЧЁТ');
   }
 
   const nyBlock = document.getElementById('block-newyear');
   if (nyBlock) {
     nyBlock.classList.toggle('hidden', !isNY);
     nyBlock.classList.toggle('flex', isNY);
-    document.getElementById('ny-info').textContent = 'Отсчёт до 1 января ' + (new Date().getFullYear() + 1) + ' по часам компьютера';
+    document.getElementById('ny-info').textContent = state.mode === 'newyear' ? 'Отсчёт до 1 января ' + (new Date().getFullYear() + 1) + ' по часам компьютера' : (EV_INFO[state.mode] || '');
+    const showW = state.mode === 'workday' || state.mode === 'week', showA = state.mode === 'custom';
+    const wr = document.getElementById('ev-work-row'), ar = document.getElementById('ev-at-row');
+    wr.classList.toggle('hidden', !showW); wr.classList.toggle('flex', showW);
+    ar.classList.toggle('hidden', !showA); ar.classList.toggle('flex', showA);
+    document.getElementById('lbl-ny-party').textContent = state.mode === 'newyear' ? 'Праздник после полуночи' : 'Праздник после окончания';
+    document.getElementById('lbl-ny-greet').textContent = state.mode === 'newyear' ? 'Поздравление в полночь' : (state.mode === 'custom' ? 'Текст, когда событие наступит' : 'Текст, когда время выйдет');
   }
   ['block-presets', 'block-transport', 'block-adjust'].forEach(id => {
     const el = document.getElementById(id);
@@ -1400,17 +1556,45 @@ function syncControlsFromState() {
   document.getElementById('cfg-blink-end').checked = s.blinkEnd;
   document.getElementById('cfg-end-action').value = s.endAction;
   document.getElementById('cfg-end-text').value = s.endText;
-  setIfIdle('cfg-ny-title', s.nyTitle == null ? DEFAULT_STATE.settings.nyTitle : s.nyTitle);
-  setIfIdle('cfg-ny-greet', s.nyGreet == null ? DEFAULT_STATE.settings.nyGreet : s.nyGreet);
-  document.getElementById('cfg-ny-theme').value = s.nyTheme || 'night';
-  document.getElementById('cfg-ny-party').value = String(s.nyPartyMin || 30);
-  document.getElementById('cfg-ny-final').checked = s.nyFinal !== false;
+  if (isEvMode(state.mode)) {
+    const ec = evCfg(s, state.mode);
+    // режим сменили — поля заполняем всегда, даже если в них стоит курсор
+    const force = evFormMode !== state.mode;
+    evFormMode = state.mode;
+    setIfIdle('cfg-ny-title', ec.title, force);
+    setIfIdle('cfg-ny-greet', ec.greet, force);
+    document.getElementById('cfg-ny-title').placeholder = (EV_DEF[state.mode] || { title: 'ДО НОВОГО {год} ГОДА' }).title;
+    document.getElementById('cfg-ny-greet').placeholder = (EV_DEF[state.mode] || { greet: 'С НОВЫМ ГОДОМ!' }).greet;
+    const thSel = document.getElementById('cfg-ny-theme'), grp = EV_GROUP[state.mode] || [];
+    if (thSel.dataset.mode !== state.mode) {
+      thSel.dataset.mode = state.mode;
+      for (const o of thSel.options) { const ok = o.dataset.g === 'all' || grp.includes(o.dataset.g); o.hidden = !ok; o.disabled = !ok; }
+    }
+    thSel.value = ec.theme;
+    document.getElementById('cfg-ny-party').value = String(ec.party);
+    document.getElementById('cfg-ny-final').checked = ec.final !== false;
+    setIfIdle('cfg-ev-end', s.workEnd || '18:00');
+    if (state.mode === 'custom') setIfIdle('cfg-ev-at', ec.at, force);
+  }
   const rh = document.getElementById('btn-ny-rehearse');
   if (rh) rh.textContent = nyRehearsing() ? '⏹ Остановить репетицию' : '▶ Репетиция: последние 10 секунд и поздравление';
   document.getElementById('cfg-dial').value = s.dial || 'none';
   document.getElementById('cfg-dial-scale').value = s.dialScale || 85;
   document.getElementById('val-dial-scale').textContent = (s.dialScale || 85) + '%';
   document.getElementById('cfg-dial-dir').value = s.dialDir || 'cw';
+  document.getElementById('cfg-dial-ink').value = s.dialInk || '#ffffff';
+  document.getElementById('cfg-dial-acc-auto').checked = s.dialAccAuto !== false;
+  document.getElementById('cfg-dial-acc').value = s.dialAcc || '#39cfe2';
+  document.getElementById('cfg-dial-acc').style.opacity = s.dialAccAuto !== false ? '0.35' : '1';
+  document.getElementById('cfg-dial-face').value = s.dialFace || '#1e293b';
+  document.getElementById('cfg-dial-face-a').value = s.dialFaceA || 0;
+  document.getElementById('val-dial-face-a').textContent = (s.dialFaceA || 0) + '%';
+  document.getElementById('dial-colors').classList.toggle('hidden', (s.dial || 'none') === 'none');
+  // часы со стрелками — только там, где время идёт вперёд
+  const isHands = String(s.dial || '').startsWith('h_'), fwdMode = state.mode === 'clock' || state.mode === 'up';
+  document.getElementById('dial-hands-group').querySelectorAll('option').forEach((o) => { o.disabled = !fwdMode; });
+  document.getElementById('dial-hands-row').classList.toggle('hidden', !isHands || fwdMode);
+  document.getElementById('dial-dir-row').classList.toggle('hidden', isHands || (s.dial || 'none') === 'none');
   document.getElementById('cfg-beep').checked = s.beep;
 
   document.getElementById('sched-h').value = state.schedule.h;
@@ -1493,15 +1677,29 @@ function syncFromInputs() {
   s.blinkEnd = document.getElementById('cfg-blink-end').checked;
   s.endAction = document.getElementById('cfg-end-action').value;
   s.endText = document.getElementById('cfg-end-text').value;
-  s.nyTitle = document.getElementById('cfg-ny-title').value;
-  s.nyGreet = document.getElementById('cfg-ny-greet').value;
-  s.nyTheme = document.getElementById('cfg-ny-theme').value;
-  s.nyPartyMin = parseInt(document.getElementById('cfg-ny-party').value, 10) || 30;
-  s.nyFinal = document.getElementById('cfg-ny-final').checked;
-  s.nyDecor = s.nyTheme !== 'plain';
+  // поля событий — только если режим не переключали (иначе в новый режим уехали бы тексты прежнего)
+  // своё событие без даты: запоминаем «завтра 18:00» сразу, чтобы цель не сдвигалась каждый день
+  if (newMode === 'custom' && !((s.ev || {}).custom || {}).at) evSet(s, 'custom', { at: evCfg(s, 'custom').at });
+  if (isEvMode(newMode) && prevMode === newMode) {
+    const v = {
+      title: document.getElementById('cfg-ny-title').value,
+      greet: document.getElementById('cfg-ny-greet').value,
+      theme: document.getElementById('cfg-ny-theme').value,
+      party: parseInt(document.getElementById('cfg-ny-party').value, 10) || 30,
+      final: document.getElementById('cfg-ny-final').checked
+    };
+    if (newMode === 'custom') v.at = document.getElementById('cfg-ev-at').value || evCfg(s, 'custom').at;
+    evSet(s, newMode, v);
+    if (newMode === 'workday' || newMode === 'week') s.workEnd = document.getElementById('cfg-ev-end').value || '18:00';
+  }
   s.dial = document.getElementById('cfg-dial').value;
   s.dialScale = parseInt(document.getElementById('cfg-dial-scale').value, 10) || 85;
   s.dialDir = document.getElementById('cfg-dial-dir').value;
+  s.dialInk = document.getElementById('cfg-dial-ink').value;
+  s.dialAccAuto = document.getElementById('cfg-dial-acc-auto').checked;
+  s.dialAcc = document.getElementById('cfg-dial-acc').value;
+  s.dialFace = document.getElementById('cfg-dial-face').value;
+  s.dialFaceA = parseInt(document.getElementById('cfg-dial-face-a').value, 10) || 0;
   s.beep = document.getElementById('cfg-beep').checked;
 
   state.schedule.showWaitOnScreen = document.getElementById('cfg-sched-show-wait').checked;
@@ -1727,6 +1925,107 @@ function scheduleNextHour() {
   broadcastState();
 }
 
+// ---- Мои настройки: снимки настроек в памяти программы и в файле
+const PRESETS_KEY = 'prostage_timer_presets_v1';
+function presetsGet() { try { const a = JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function presetsPut(a) { try { localStorage.setItem(PRESETS_KEY, JSON.stringify(a)); return true; } catch (e) { psToast('Не удалось сохранить: ' + e.message, true); return false; } }
+function presetSnap() {
+  const c = JSON.parse(JSON.stringify(state));
+  return { mode: c.mode, initialMs: c.initialMs, countUpStartMs: c.countUpStartMs, countUpTargetMs: c.countUpTargetMs,
+    settings: c.settings, ndi: c.ndi, out: { fit: c.out.fit, rect: c.out.rect },
+    schedule: { enabled: c.schedule.enabled, h: c.schedule.h, m: c.schedule.m, s: c.schedule.s, showWaitOnScreen: c.schedule.showWaitOnScreen } };
+}
+function presetSave() {
+  const inp = document.getElementById('pr-name');
+  const name = (inp.value || '').trim() || ('Настройки ' + new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
+  const list = presetsGet(), i = list.findIndex((p) => p.name === name);
+  if (i >= 0 && !confirm(`«${name}» уже есть. Заменить?`)) return;
+  const item = { name, at: Date.now(), data: presetSnap() };
+  if (i >= 0) list[i] = item; else list.unshift(item);
+  if (presetsPut(list)) { inp.value = ''; renderPresets(); psToast('Сохранено: ' + name); }
+}
+function presetApply(d, name) {
+  if (!d || typeof d !== 'object') return;
+  const busy = state.running;
+  state.settings = { ...DEFAULT_STATE.settings, ...(d.settings || {}) };
+  if (d.ndi) state.ndi = { ...DEFAULT_STATE.ndi, ...d.ndi };
+  if (d.out) state.out = { ...state.out, ...d.out, black: false, test: false };
+  if (d.schedule) state.schedule = { ...state.schedule, ...d.schedule, targetTimestamp: null };
+  // идущий таймер не трогаем: режим и время подхватятся после остановки
+  if (!busy) {
+    if (d.mode) state.mode = d.mode;
+    for (const k of ['initialMs', 'countUpStartMs', 'countUpTargetMs']) if (typeof d[k] === 'number') state[k] = d[k];
+    state.elapsedBeforeRunMs = 0; state.startTimestamp = null; state.beeped = false;
+  }
+  if (state.ndi.enabled && typeof ndiPush === 'function') ndiPush();
+  syncControlsFromState();
+  broadcastState();
+  psToast(busy ? `«${name}»: оформление применено. Режим и время — после остановки таймера` : `Загружено: ${name}`);
+}
+function presetLoad(i) { const p = presetsGet()[i]; if (p) presetApply(p.data, p.name); }
+function presetDel(i) {
+  const list = presetsGet(), p = list[i];
+  if (!p || !confirm(`Удалить «${p.name}»?`)) return;
+  list.splice(i, 1); presetsPut(list); renderPresets();
+}
+function presetRename(i) {
+  const list = presetsGet(), p = list[i]; if (!p) return;
+  const n = (prompt('Новое название', p.name) || '').trim(); if (!n) return;
+  p.name = n; presetsPut(list); renderPresets();
+}
+function presetUpdate(i) {
+  const list = presetsGet(), p = list[i];
+  if (!p || !confirm(`Записать текущие настройки в «${p.name}»?`)) return;
+  p.data = presetSnap(); p.at = Date.now(); presetsPut(list); renderPresets(); psToast('Обновлено: ' + p.name);
+}
+function presetDownload(obj, file) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = file; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const presetFileName = (n) => 'ProStage ' + String(n).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) + '.json';
+function presetExport(i) { const p = presetsGet()[i]; if (p) presetDownload({ prostage: 1, version: PS_VERSION, presets: [p] }, presetFileName(p.name)); }
+function presetExportAll() {
+  const list = presetsGet();
+  if (!list.length) { psToast('Сначала сохраните хотя бы одну настройку', true); return; }
+  presetDownload({ prostage: 1, version: PS_VERSION, presets: list }, 'ProStage все настройки.json');
+}
+function presetImport(inp) {
+  const f = inp.files && inp.files[0]; inp.value = '';
+  if (!f) return;
+  f.text().then((txt) => {
+    const j = JSON.parse(txt);
+    const got = (j && Array.isArray(j.presets)) ? j.presets : [];
+    const ok = got.filter((p) => p && typeof p.name === 'string' && p.data && typeof p.data === 'object');
+    if (!ok.length) throw new Error('в файле нет настроек ProStage Timer');
+    const list = presetsGet();
+    for (const p of ok) { const k = list.findIndex((q) => q.name === p.name); const it = { name: p.name, at: p.at || Date.now(), data: p.data }; if (k >= 0) list[k] = it; else list.push(it); }
+    presetsPut(list); renderPresets();
+    if (ok.length === 1) presetApply(ok[0].data, ok[0].name); else psToast('Добавлено настроек: ' + ok.length);
+  }).catch((e) => psToast('Не удалось прочитать файл: ' + e.message, true));
+}
+const MODE_NAMES = { down: 'Обратный отсчёт', up: 'Прямой отсчёт', clock: 'Часы', workday: 'Рабочий день', week: 'Рабочая неделя', newyear: 'Новый год', custom: 'Своё событие' };
+function renderPresets() {
+  const box = document.getElementById('pr-list'); if (!box) return;
+  const list = presetsGet();
+  box.textContent = '';
+  if (!list.length) { box.append(mk('div', { class: 'text-xs text-slate-500 py-2', text: 'Пока пусто. Настройте экран как нужно и нажмите «Сохранить».' })); return; }
+  const B = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition cursor-pointer ';
+  list.forEach((p, i) => {
+    const d = p.data || {}, when = new Date(p.at || 0).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    box.append(mk('div', { class: 'bg-[#0b101b] border border-slate-800 rounded-lg px-3 py-2.5 flex items-center gap-2 flex-wrap' },
+      mk('div', { class: 'flex-1 min-w-[160px]' },
+        mk('div', { class: 'text-sm text-white font-semibold', text: p.name }),
+        mk('div', { class: 'text-[11px] text-slate-500', text: (MODE_NAMES[d.mode] || '') + ' · ' + when })),
+      mk('button', { class: B + 'bg-emerald-600/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30', text: '▶ Загрузить', onclick: () => presetLoad(i) }),
+      mk('button', { class: B + 'bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800', title: 'Записать сюда текущие настройки', text: '↻', onclick: () => presetUpdate(i) }),
+      mk('button', { class: B + 'bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800', title: 'Переименовать', text: '✎', onclick: () => presetRename(i) }),
+      mk('button', { class: B + 'bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800', title: 'Сохранить в файл', text: '⬇', onclick: () => presetExport(i) }),
+      mk('button', { class: B + 'bg-transparent border-rose-700/50 text-rose-300 hover:bg-rose-900/40', title: 'Удалить', text: '✕', onclick: () => presetDel(i) })));
+  });
+}
+window.addEventListener('storage', (e) => { if (e.key === PRESETS_KEY) renderPresets(); });
+
 function resetAllDefaults() {
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   syncControlsFromState();
@@ -1790,12 +2089,12 @@ function computeDisplayData(nowMs) {
   let progressPct = 100;
   let shouldBlink = false;
   let customTitle = s.title;
-  let dialSec = 0, dialDown = true, daysText = '', festive = '', nyPhase = '';
+  let handsOk = false, dialMs = null, dialSec = 0, dialDown = true, daysText = '', festive = '', nyPhase = '';
 
   if (state.schedule.enabled && state.schedule.targetTimestamp && state.schedule.showWaitOnScreen && !state.running) {
     const waitMs = Math.max(0, state.schedule.targetTimestamp - nowMs);
     const fmtWait = formatTimeParts(waitMs + 999, '-', true);
-    dialSec = (waitMs % 60000) / 1000;
+    dialSec = (waitMs % 60000) / 1000; dialMs = waitMs;
     mainText = fmtWait.main;
     msText = '';
     color = s.warnColor;
@@ -1803,30 +2102,38 @@ function computeDisplayData(nowMs) {
     if (!customTitle.trim()) {
       customTitle = `СТАРТ В ${pad2(state.schedule.h)}:${pad2(state.schedule.m)}:${pad2(state.schedule.s)}`;
     }
-  } else if (state.mode === 'newyear') {
-    const th = nyThemeOf(s);
-    // репетиция: «время» за 10 секунд до полуночи, дальше — поздравление
-    let vnow = nowMs;
-    const rh = state.nyRehearsal;
-    if (rh && nowMs < rh.until) vnow = new Date(new Date(nowMs).getFullYear() + 1, 0, 1).getTime() - 10400 + (nowMs - rh.t0);
-    const d = new Date(vnow), y = d.getFullYear();
-    const sinceNY = vnow - new Date(y, 0, 1).getTime();
+  } else if (isEvMode(state.mode)) {
+    const mode = state.mode, cfg = evCfg(s, mode), th = NY_THEMES[cfg.theme] || NY_THEMES.night;
     const yearText = (t, yy) => String(t || '').replace(/\{(год|year)\}/gi, String(yy));
-    if (sinceNY >= 0 && sinceNY < (s.nyPartyMin || 30) * 60000) {
-      mainText = yearText(s.nyGreet == null ? 'С НОВЫМ ГОДОМ!' : s.nyGreet, y) || ' ';
-      customTitle = String(y);
+    const rh = state.nyRehearsal;
+    let ph = 'count', rem = 0, sinceEnd = Infinity, T = null, yNow = new Date(nowMs).getFullYear();
+    if (rh && nowMs < rh.until) {
+      // репетиция: 10 секунд до конца, дальше — поздравление
+      const e = nowMs - rh.t0;
+      if (e < 10400) rem = 10400 - e; else { ph = 'party'; sinceEnd = e - 10400; }
+      if (mode === 'newyear' && ph === 'party') yNow += 1;
+    } else {
+      T = evTimes(mode, s, nowMs);
+      sinceEnd = T.last != null ? nowMs - T.last : Infinity;
+      if (T.none) ph = 'none';
+      else if (sinceEnd >= 0 && sinceEnd < cfg.party * 60000) ph = 'party';
+      else if (T.rest) ph = 'rest';
+      else rem = Math.max(0, T.next - nowMs);
+    }
+    const tNext = mode === 'newyear' ? (ph === 'party' ? yNow : yNow + 1) : yNow;
+    if (ph === 'party' || ph === 'rest' || ph === 'none') {
+      mainText = ph === 'none' ? 'УКАЖИТЕ ДАТУ' : (mode === 'workday' && ph === 'rest' && T && T.weekend ? 'СЕГОДНЯ ВЫХОДНОЙ 😎' : (yearText(cfg.greet, tNext) || ' '));
+      customTitle = mode === 'newyear' ? String(tNext) : (ph === 'rest' ? (mode === 'custom' ? yearText(cfg.title, tNext) : 'ОТДЫХАЕМ') : '');
       color = th.digit || s.fg;
       progressPct = 100;
-      festive = 'party';
-      nyPhase = 'party';
+      festive = ph === 'party' ? 'party' : 'count';
+      nyPhase = ph === 'party' ? 'party' : 'rest';
       dialSec = 0;
     } else {
-      const target = new Date(y + 1, 0, 1).getTime();
-      const rem = Math.max(0, target - vnow);
       const tot = Math.ceil(rem / 1000);
       const dd = Math.floor(tot / 86400), hh = Math.floor((tot % 86400) / 3600), mm = Math.floor((tot % 3600) / 60), ss = tot % 60;
-      customTitle = yearText(s.nyTitle == null ? 'ДО НОВОГО {год} ГОДА' : s.nyTitle, y + 1);
-      if (s.nyFinal !== false && tot > 0 && tot <= 10) {
+      customTitle = yearText(cfg.title, tNext);
+      if (cfg.final !== false && tot > 0 && tot <= 10) {
         mainText = String(tot);
         nyPhase = 'final';
         color = th.final || s.critColor;
@@ -1837,9 +2144,12 @@ function computeDisplayData(nowMs) {
         nyPhase = 'count';
       }
       shouldBlink = false;
-      const yStart = new Date(y, 0, 1).getTime();
-      progressPct = Math.min(100, Math.max(0, (vnow - yStart) / (target - yStart) * 100));
-      dialSec = (rem % 60000) / 1000;
+      // шкала: доля пути от прошлого события (или начала года / рабочего дня) до следующего
+      if (T && T.next) {
+        const from = mode === 'newyear' ? new Date(yNow, 0, 1).getTime() : (T.last != null ? T.last : T.next - 7 * 86400000);
+        progressPct = Math.min(100, Math.max(0, (nowMs - from) / Math.max(1, T.next - from) * 100));
+      } else progressPct = Math.min(100, rem / 104);
+      dialSec = (rem % 60000) / 1000; dialMs = rem;
       festive = 'count';
     }
   } else if (state.mode === 'clock') {
@@ -1854,10 +2164,11 @@ function computeDisplayData(nowMs) {
     progressPct = (d.getSeconds() / 60) * 100;
     dialSec = d.getSeconds() + d.getMilliseconds() / 1000;
     dialDown = false;
+    handsOk = true; dialMs = null;
   } else if (state.mode === 'up') {
     const startOffsetMs = state.countUpStartMs || 0;
     const currentUpMs = Math.max(0, startOffsetMs + elapsed);
-    dialSec = (currentUpMs % 60000) / 1000;
+    dialSec = (currentUpMs % 60000) / 1000; dialMs = currentUpMs; handsOk = true;
     dialDown = false;
     const targetMs = state.countUpTargetMs || 0;
 
@@ -1899,9 +2210,9 @@ function computeDisplayData(nowMs) {
   } else {
     const remMs = state.initialMs - elapsed;
     const remSec = Math.ceil(remMs / 1000);
-    if (remMs > 0) dialSec = (remMs % 60000) / 1000;
-    else if (s.endAction === 'overtime') { dialSec = (Math.abs(remMs) % 60000) / 1000; dialDown = false; }
-    else dialSec = 0;
+    if (remMs > 0) { dialSec = (remMs % 60000) / 1000; dialMs = remMs; }
+    else if (s.endAction === 'overtime') { dialSec = (Math.abs(remMs) % 60000) / 1000; dialDown = false; dialMs = -remMs; }
+    else { dialSec = 0; dialMs = 0; }
 
     if (remMs > 0) {
       const displayMs = s.msMode === 'off' ? (Math.ceil(remMs / 1000) * 1000) : remMs;
@@ -1935,7 +2246,7 @@ function computeDisplayData(nowMs) {
     }
   }
 
-  return { mainText, msText, color, progressPct, shouldBlink, customTitle, dialSec, dialDown, daysText, festive, nyPhase };
+  return { mainText, msText, color, progressPct, shouldBlink, customTitle, dialSec, dialDown, dialMs, handsOk, daysText, festive, nyPhase };
 }
 
 const digitWidthCache = {};
@@ -2000,7 +2311,7 @@ function renderStage(stageObj, data, nowMs) {
   const hostW = Math.round(stageObj.container.clientWidth || (isMini ? 320 : window.innerWidth));
   const unitPx = hostW / 100;
 
-  const nyTh = nyThemeOf(s);
+  const nyTh = isEvMode(state.mode) ? (NY_THEMES[evCfg(s, state.mode).theme] || NY_THEMES.night) : NY_THEMES.plain;
   const festiveOn = !!(data.festive && nyTh.fx);
   const bgKey = (ndiAlpha && !isMini) ? 'alpha' : (festiveOn ? 'ny-' + nyTh.id : 'c' + s.bg);
   if (stageObj._bgKey !== bgKey) {
@@ -2068,14 +2379,14 @@ function renderStage(stageObj, data, nowMs) {
   const finalPx = data.nyPhase === 'final' ? Math.min(fontPx * 1.9, hostH * 0.62) : fontPx * stageObj._fit;
   const fsTxt = Math.round(finalPx * 10) / 10 + 'px';
   if (stageObj._fs !== fsTxt) { stageObj._fs = fsTxt; stageObj.digits.style.fontSize = fsTxt; }
-  const phaseKey = data.nyPhase === 'final' ? 'f' + data.mainText : (data.nyPhase === 'party' ? 'party' : '');
+  const phaseKey = data.nyPhase === 'final' ? 'f' + data.mainText : (data.nyPhase === 'party' || data.nyPhase === 'rest' ? data.nyPhase + data.mainText : '');
   if (stageObj._phaseKey !== phaseKey) {
     stageObj._phaseKey = phaseKey;
     const el = stageObj.digits;
     el.classList.remove('ny-pulse', 'ny-greet');
     void el.offsetWidth;
     if (data.nyPhase === 'final') el.classList.add('ny-pulse');
-    else if (data.nyPhase === 'party') el.classList.add('ny-greet');
+    else if (data.nyPhase === 'party' || data.nyPhase === 'rest') el.classList.add('ny-greet');
   }
 
   const titlePx = Math.max(7, fontPx * 0.20);
@@ -2185,14 +2496,24 @@ function drawTestPattern(c, W, H) {
 
 // ---------- Новый год: оформления, снег, гирлянда, шары, золото, сияние, салют и конфетти ----------
 const NY_THEMES = {
-  night:  { id: 'night',  bg: 'radial-gradient(ellipse 95% 75% at 50% 115%, #21479a 0%, #0d1d4a 45%, #050a1e 100%)', digit: '#ffd76a', glow: 'rgba(255,196,70,.55)', final: '#ff5c7a', fx: ['snow', 'garland'] },
-  tree:   { id: 'tree',   bg: 'radial-gradient(ellipse 90% 80% at 50% 45%, #15703d 0%, #0a3f22 55%, #03190d 100%)', digit: '#ffffff', glow: 'rgba(255,70,70,.6)', final: '#ffd23f', fx: ['snow', 'ornaments'] },
-  gold:   { id: 'gold',   bg: 'radial-gradient(ellipse 80% 70% at 50% 42%, #2e2410 0%, #130e05 60%, #050302 100%)', digit: '#f6d27a', glow: 'rgba(246,196,90,.55)', final: '#fff2c4', fx: ['bokeh', 'sparkle'] },
-  aurora: { id: 'aurora', bg: 'linear-gradient(180deg, #01050f 0%, #05142a 60%, #0a2442 100%)', digit: '#e8fff8', glow: 'rgba(70,255,200,.5)', final: '#7dffcf', fx: ['stars', 'aurora', 'snow'] },
-  santa:  { id: 'santa',  bg: 'radial-gradient(ellipse 90% 80% at 50% 40%, #cc1a31 0%, #8c0b1e 55%, #3d0410 100%)', digit: '#ffffff', glow: 'rgba(255,255,255,.45)', final: '#ffe066', fx: ['snow', 'garland'] },
+  night:  { id: 'night', g: 'ny',  bg: 'radial-gradient(ellipse 95% 75% at 50% 115%, #21479a 0%, #0d1d4a 45%, #050a1e 100%)', digit: '#ffd76a', glow: 'rgba(255,196,70,.55)', final: '#ff5c7a', fx: ['snow', 'garland'] },
+  tree:   { id: 'tree', g: 'ny',   bg: 'radial-gradient(ellipse 90% 80% at 50% 45%, #15703d 0%, #0a3f22 55%, #03190d 100%)', digit: '#ffffff', glow: 'rgba(255,70,70,.6)', final: '#ffd23f', fx: ['snow', 'ornaments'] },
+  gold:   { id: 'gold', g: 'ny',   bg: 'radial-gradient(ellipse 80% 70% at 50% 42%, #2e2410 0%, #130e05 60%, #050302 100%)', digit: '#f6d27a', glow: 'rgba(246,196,90,.55)', final: '#fff2c4', fx: ['bokeh', 'sparkle'] },
+  aurora: { id: 'aurora', g: 'ny', bg: 'linear-gradient(180deg, #01050f 0%, #05142a 60%, #0a2442 100%)', digit: '#e8fff8', glow: 'rgba(70,255,200,.5)', final: '#7dffcf', fx: ['stars', 'aurora', 'snow'] },
+  santa:  { id: 'santa', g: 'ny',  bg: 'radial-gradient(ellipse 90% 80% at 50% 40%, #cc1a31 0%, #8c0b1e 55%, #3d0410 100%)', digit: '#ffffff', glow: 'rgba(255,255,255,.45)', final: '#ffe066', fx: ['snow', 'garland'] },
+  balloons: { id: 'balloons', g: 'ev', bg: 'radial-gradient(ellipse 90% 80% at 50% 30%, #1d3f6e 0%, #0f2342 55%, #060d1c 100%)', digit: '#ffffff', glow: 'rgba(120,190,255,.55)', final: '#ffd84a', fx: ['balloons'] },
+  premiere: { id: 'premiere', g: 'ev', bg: 'linear-gradient(90deg, #4a0710 0%, #1a0306 18%, #0b0204 50%, #1a0306 82%, #4a0710 100%)', digit: '#fff1c9', glow: 'rgba(255,200,90,.55)', final: '#ff4a4a', fx: ['spots', 'sparkle'] },
+  synth:    { id: 'synth', g: 'ev', bg: 'linear-gradient(180deg, #12002b 0%, #3a0a5c 45%, #b8326e 62%, #12002b 63%, #0a0018 100%)', digit: '#ffe6ff', glow: 'rgba(255,60,200,.7)', final: '#ffe14a', fx: ['grid'] },
+  space:    { id: 'space', g: 'ev', bg: 'radial-gradient(ellipse 70% 70% at 50% 50%, #101a3a 0%, #050916 60%, #000000 100%)', digit: '#e8f0ff', glow: 'rgba(130,170,255,.55)', final: '#ffb84a', fx: ['warp'] },
+  fiesta:   { id: 'fiesta', g: 'ev', bg: 'radial-gradient(ellipse 90% 80% at 50% 40%, #2a1748 0%, #150b28 60%, #08040f 100%)', digit: '#ffffff', glow: 'rgba(255,120,200,.55)', final: '#ffe14a', fx: ['confrain'] },
+  coffee: { id: 'coffee', g: 'of', bg: 'radial-gradient(ellipse 80% 70% at 50% 60%, #4a2c1a 0%, #2a170c 55%, #0e0704 100%)', digit: '#f3dcc0', glow: 'rgba(230,170,110,.45)', final: '#ff7a4a', fx: ['steam'] },
+  excel:  { id: 'excel',  g: 'of', bg: 'linear-gradient(180deg, #0f2a1c 0%, #0a1d13 60%, #06120b 100%)', digit: '#d9ffe8', glow: 'rgba(40,200,110,.5)', final: '#ff5a5a', fx: ['cells'] },
+  monday: { id: 'monday', g: 'of', bg: 'linear-gradient(180deg, #2b3440 0%, #1b222b 60%, #10151b 100%)', digit: '#c9d6e3', glow: 'rgba(140,170,200,.35)', final: '#ff8a6a', fx: ['rain'] },
+  office: { id: 'office', g: 'of', bg: 'radial-gradient(ellipse 90% 80% at 50% 40%, #3a2a1f 0%, #211710 55%, #0d0906 100%)', digit: '#ffcf8a', glow: 'rgba(255,170,80,.45)', final: '#ff6b5a', fx: ['papers'] },
+  friday: { id: 'friday', g: 'of', bg: 'radial-gradient(ellipse 90% 80% at 50% 0%, #4b1c86 0%, #250b4d 50%, #0c0320 100%)', digit: '#ffffff', glow: 'rgba(255,80,220,.6)', final: '#ffe14a', fx: ['disco'] },
   plain:  { id: 'plain',  fx: null }
 };
-function nyThemeOf(s) { return NY_THEMES[s.nyTheme] || (s.nyDecor === false ? NY_THEMES.plain : NY_THEMES.night); }
+function nyThemeOf(s) { return NY_THEMES[evCfg(s, isEvMode(state.mode) ? state.mode : 'newyear').theme] || NY_THEMES.night; }
 function ruDays(n) {
   const a = n % 10, b = n % 100;
   if (a === 1 && b !== 11) return 'ДЕНЬ';
@@ -2322,6 +2643,183 @@ const FX = {
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   },
+  // офис: медленно падают и кружатся листы бумаги
+  papers(ctx, P, W, H, t, dt, u) {
+    if (!P.pap) {
+      const w = Math.max(18, H * 0.055), h = w * 1.32;
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(w); cv.height = Math.ceil(h);
+      const g = cv.getContext('2d');
+      g.fillStyle = '#f4efe6'; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(80,90,110,.45)';
+      for (let k = 0; k < 6; k++) g.fillRect(w * 0.15, h * (0.18 + k * 0.12), w * (k === 5 ? 0.4 : 0.7), Math.max(1, h * 0.025));
+      P.paperImg = cv;
+      P.pap = Array.from({ length: 16 }, () => ({ x: rnd(0, W), y: rnd(-H, H), v: rnd(18, 42) * u, rot: rnd(0, 6.28), vr: rnd(-0.8, 0.8), sw: rnd(20, 60) * u, ph: rnd(0, 6.28), sc: rnd(0.6, 1.2) }));
+    }
+    const img = P.paperImg, base = ctx.getTransform();
+    ctx.globalAlpha = 0.55;
+    for (const p of P.pap) {
+      p.y += p.v * dt; p.rot += p.vr * dt; p.x += Math.sin(t * 0.7 + p.ph) * p.sw * dt;
+      if (p.y > H + 60) { p.y = -60; p.x = rnd(0, W); }
+      const co = Math.cos(p.rot) * p.sc, si = Math.sin(p.rot) * p.sc, sy = 0.55 + 0.45 * Math.abs(Math.cos(t * 1.1 + p.ph));
+      ctx.setTransform(base.a * co, base.a * si, -base.a * si * sy, base.a * co * sy, base.a * p.x, base.a * p.y);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    }
+    ctx.setTransform(base); ctx.globalAlpha = 1;
+  },
+  // воздушные шары поднимаются снизу и покачиваются
+  balloons(ctx, P, W, H, t, dt, u) {
+    const cols = ['#ff4d6d', '#ffd84a', '#4dd6ff', '#7cff8a', '#c77dff', '#ff9f4d'];
+    if (!P.bal) P.bal = Array.from({ length: 14 }, (_, i) => ({ x: rnd(0, W), y: rnd(0, H * 1.4), r: rnd(22, 46) * u, v: rnd(30, 60) * u, c: cols[i % cols.length], ph: rnd(0, 6.28) }));
+    for (const b of P.bal) {
+      b.y -= b.v * dt;
+      if (b.y < -b.r * 4) { b.y = H + b.r * 2; b.x = rnd(0, W); }
+      const x = b.x + Math.sin(t * 0.9 + b.ph) * 18 * u;
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = Math.max(1, u);
+      ctx.beginPath(); ctx.moveTo(x, b.y + b.r * 1.2); ctx.quadraticCurveTo(x + Math.sin(t * 1.3 + b.ph) * 10 * u, b.y + b.r * 2.2, x, b.y + b.r * 3.2); ctx.stroke();
+      ctx.globalAlpha = 0.75; ctx.fillStyle = b.c;
+      ctx.beginPath(); ctx.ellipse(x, b.y, b.r * 0.85, b.r * 1.05, 0, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - b.r * 0.12, b.y + b.r * 1.2); ctx.lineTo(x + b.r * 0.12, b.y + b.r * 1.2); ctx.lineTo(x, b.y + b.r * 1.0); ctx.fill();
+      ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(x - b.r * 0.3, b.y - b.r * 0.4, b.r * 0.15, b.r * 0.28, -0.5, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  },
+  // премьера: два прожектора снизу шарят по залу
+  spots(ctx, P, W, H, t, dt, u) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 2; i++) {
+      const ox = W * (i ? 0.85 : 0.15), a = Math.PI + Math.sin(t * 0.45 + i * 2.1) * 0.5 + (i ? 0.25 : -0.25), len = H * 1.4, sp = 0.09;
+      const g = ctx.createLinearGradient(ox, H, ox + Math.sin(a) * len, H + Math.cos(a) * len);
+      g.addColorStop(0, 'rgba(255,236,190,.55)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = g; ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.moveTo(ox, H + 4); ctx.lineTo(ox + Math.sin(a - sp) * len, H + Math.cos(a - sp) * len); ctx.lineTo(ox + Math.sin(a + sp) * len, H + Math.cos(a + sp) * len); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  },
+  // неоновый закат: бегущая перспективная сетка в нижней части
+  grid(ctx, P, W, H, t, dt, u) {
+    const hz = H * 0.63, cx = W / 2;
+    ctx.strokeStyle = '#ff3bd4'; ctx.lineWidth = Math.max(1, 1.5 * u); ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    for (let i = -14; i <= 14; i++) { ctx.moveTo(cx + i * W * 0.012, hz); ctx.lineTo(cx + i * W * 0.16, H); }
+    const off = (t * 0.6) % 1;
+    for (let k = 0; k < 12; k++) { const z = (k + off) / 12, y = hz + (H - hz) * z * z; ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffd84a';
+    const r = H * 0.16; ctx.beginPath(); ctx.arc(cx, hz, r, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#3a0a5c'; for (let k = 1; k < 6; k++) ctx.fillRect(cx - r, hz - r * k * 0.16, r * 2, r * 0.05 * k * 0.6);
+    ctx.globalAlpha = 1;
+  },
+  // космос: звёзды летят навстречу
+  warp(ctx, P, W, H, t, dt, u) {
+    if (!P.wp) P.wp = Array.from({ length: 220 }, () => ({ x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(0.05, 1) }));
+    const cx = W / 2, cy = H / 2, k = Math.max(W, H) * 0.5;
+    ctx.strokeStyle = '#dfe8ff'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const s of P.wp) {
+      const z0 = s.z; s.z -= dt * 0.25;
+      if (s.z <= 0.03) { s.x = rnd(-1, 1); s.y = rnd(-1, 1); s.z = 1; continue; }
+      const x0 = cx + s.x / z0 * k * 0.3, y0 = cy + s.y / z0 * k * 0.3, x1 = cx + s.x / s.z * k * 0.3, y1 = cy + s.y / s.z * k * 0.3;
+      if (x1 < -20 || x1 > W + 20 || y1 < -20 || y1 > H + 20) { s.z = 1; continue; }
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+    }
+    ctx.lineWidth = Math.max(1, 1.6 * u); ctx.globalAlpha = 0.7; ctx.stroke(); ctx.globalAlpha = 1;
+  },
+  // конфетти, которое сыплется всё время
+  confrain(ctx, P, W, H, t, dt, u) {
+    const cols = ['#ff4d6d', '#ffd84a', '#4dd6ff', '#7cff8a', '#c77dff', '#ffffff'];
+    if (!P.cr) P.cr = Array.from({ length: 90 }, (_, i) => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(40, 90) * u, w: rnd(5, 10) * u, h: rnd(3, 6) * u, rot: rnd(0, 6.28), vr: rnd(-4, 4), c: cols[i % cols.length], ph: rnd(0, 6.28) }));
+    ctx.globalAlpha = 0.8;
+    for (const c of P.cr) {
+      c.y += c.v * dt; c.rot += c.vr * dt; c.x += Math.sin(t * 1.5 + c.ph) * 20 * u * dt;
+      if (c.y > H + 10) { c.y = -10; c.x = rnd(0, W); }
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.scale(1, Math.cos(t * 3 + c.ph));
+      ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  },
+  // кофе-брейк: из «чашки» внизу поднимается пар и медленно плывут кофейные зёрна
+  steam(ctx, P, W, H, t, dt, u) {
+    if (!P.stm) {
+      P.stm = Array.from({ length: 40 }, () => ({ x: W * rnd(0.1, 0.9), y: rnd(0, H), v: rnd(25, 55) * u, r: rnd(40, 110) * u, ph: rnd(0, 6.28) }));
+      P.bean = Array.from({ length: 12 }, () => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(10, 25) * u, rot: rnd(0, 6.28), vr: rnd(-0.6, 0.6), s: rnd(8, 16) * u }));
+    }
+    const sp = glowSprite('#f5e6d3');
+    for (const p of P.stm) {
+      p.y -= p.v * dt;
+      if (p.y < -p.r) { p.y = H + p.r; p.x = W * rnd(0.1, 0.9); }
+      const k = p.y / H;
+      ctx.globalAlpha = 0.07 * Math.max(0, Math.min(1, k * 1.6));
+      ctx.drawImage(sp, p.x + Math.sin(t * 0.8 + p.ph) * 40 * u - p.r, p.y - p.r, p.r * 2, p.r * 2);
+    }
+    ctx.globalAlpha = 0.55;
+    for (const b of P.bean) {
+      b.y += b.v * dt; b.rot += b.vr * dt;
+      if (b.y > H + 20) { b.y = -20; b.x = rnd(0, W); }
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+      ctx.fillStyle = '#6b3d1f'; ctx.beginPath(); ctx.ellipse(0, 0, b.s, b.s * 0.68, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#2a1408'; ctx.lineWidth = b.s * 0.14; ctx.beginPath(); ctx.moveTo(-b.s * 0.8, 0); ctx.quadraticCurveTo(0, b.s * 0.25, b.s * 0.8, 0); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  },
+  // квартальный отчёт: сетка таблицы, ячейки вспыхивают, внизу растут столбики графика
+  cells(ctx, P, W, H, t, dt, u) {
+    const cw = 120 * u, ch = 34 * u, cols = Math.ceil(W / cw) + 1, rows = Math.ceil(H / ch) + 1;
+    ctx.globalAlpha = 0.18; ctx.strokeStyle = '#2fd47a'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= cols; i++) { ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, H); }
+    for (let j = 0; j <= rows; j++) { ctx.moveTo(0, j * ch); ctx.lineTo(W, j * ch); }
+    ctx.stroke();
+    if (!P.cel) P.cel = Array.from({ length: 18 }, () => ({ i: Math.floor(rnd(0, cols)), j: Math.floor(rnd(0, rows)), ph: rnd(0, 6.28), f: rnd(0.4, 1.2) }));
+    ctx.fillStyle = '#2fd47a';
+    for (const c of P.cel) {
+      const a = Math.sin(t * c.f + c.ph);
+      if (a < 0) { if (a < -0.98) { c.i = Math.floor(rnd(0, cols)); c.j = Math.floor(rnd(0, rows)); } continue; }
+      ctx.globalAlpha = 0.22 * a; ctx.fillRect(c.i * cw + 1, c.j * ch + 1, cw - 2, ch - 2);
+    }
+    const n = 14, bw = W / n;
+    ctx.globalAlpha = 0.16;
+    for (let i = 0; i < n; i++) {
+      const h = H * (0.08 + 0.12 * (0.5 + 0.5 * Math.sin(t * 0.6 + i * 0.9)) + i * 0.008);
+      ctx.fillRect(i * bw + bw * 0.2, H - h, bw * 0.6, h);
+    }
+    ctx.globalAlpha = 1;
+  },
+  // понедельник: косой дождик
+  rain(ctx, P, W, H, t, dt, u) {
+    if (!P.rn) P.rn = Array.from({ length: Math.round(Math.min(220, W * H / 7000)) }, () => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(500, 800) * u, l: rnd(12, 28) * u }));
+    ctx.strokeStyle = '#9fb6cc'; ctx.lineWidth = Math.max(1, 1.2 * u); ctx.globalAlpha = 0.35;
+    ctx.beginPath();
+    for (const d of P.rn) {
+      d.y += d.v * dt; d.x -= d.v * 0.15 * dt;
+      if (d.y > H) { d.y = -d.l; d.x = rnd(0, W * 1.15); }
+      ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.l * 0.15, d.y - d.l);
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  },
+  // пятница: лучи прожекторов из-под потолка и разноцветные блики
+  disco(ctx, P, W, H, t, dt, u) {
+    const cols = ['#ff3bd4', '#3fa7ff', '#ffe14a', '#2ee68a'];
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const ox = W * (0.2 + i * 0.2), a = Math.sin(t * (0.5 + i * 0.13) + i * 1.7) * 0.55, len = H * 1.3, spread = 0.12;
+      const g = ctx.createLinearGradient(ox, 0, ox + Math.sin(a) * len, Math.cos(a) * len);
+      g.addColorStop(0, cols[i] + 'aa'); g.addColorStop(1, cols[i] + '00');
+      ctx.globalAlpha = 0.32; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(ox, -H * 0.02);
+      ctx.lineTo(ox + Math.sin(a - spread) * len, Math.cos(a - spread) * len); ctx.lineTo(ox + Math.sin(a + spread) * len, Math.cos(a + spread) * len); ctx.closePath(); ctx.fill();
+    }
+    if (!P.disc) P.disc = Array.from({ length: 26 }, (_, i) => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(10, 40) * u, c: cols[i % cols.length], f: rnd(1, 3), ph: rnd(0, 6.28), vx: rnd(-20, 20) * u, vy: rnd(-12, 12) * u }));
+    for (const b of P.disc) {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < -b.r) b.x = W + b.r; else if (b.x > W + b.r) b.x = -b.r;
+      if (b.y < -b.r) b.y = H + b.r; else if (b.y > H + b.r) b.y = -b.r;
+      ctx.globalAlpha = 0.35 * Math.max(0, Math.sin(t * b.f + b.ph));
+      ctx.drawImage(glowSprite(b.c), b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  },
   sparkle(ctx, P, W, H, t, dt, u) {
     if (!P.spk) P.spk = Array.from({ length: 60 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(2, 6) * u, f: rnd(1.5, 4), ph: rnd(0, 6.28), v: rnd(3, 12) * u }));
     ctx.fillStyle = '#ffe9b0';
@@ -2395,8 +2893,18 @@ const FX = {
 };
 
 // ---------- Круглые часы за цифрами ----------
+// цвет делений и стрелок круглых часов (по умолчанию белый) с нужной прозрачностью
+let DIAL_INK = '255,255,255';
+const INK = (a) => `rgba(${DIAL_INK},${a})`;
+function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return '255,255,255'; const n = parseInt(m[1], 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; }
+function dialPalette(ink, acc, face, faceA) {
+  const s = state.settings;
+  s.dialInk = ink; s.dialAccAuto = !acc; if (acc) s.dialAcc = acc; s.dialFace = face; s.dialFaceA = faceA;
+  syncControlsFromState(); broadcastState();
+}
 function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
   const c = st.dial, kind = s.dial || 'none';
+  DIAL_INK = hexRgb(s.dialInk || '#ffffff');
   if (kind === 'none') { if (c.style.display !== 'none') c.style.display = 'none'; return; }
   const D = Math.max(40, Dsize);
   c.style.display = 'block';
@@ -2406,7 +2914,9 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
   const dpr = fitCanvas(c, D, D), ctx = c.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, D, D);
-  const R = D / 2, cx = R, cy = R, col = data.color, dim = 'rgba(255,255,255,0.13)';
+  const R = D / 2, cx = R, cy = R, col = (s.dialAccAuto === false && s.dialAcc) ? s.dialAcc : data.color, dim = INK(0.13);
+  // заливка циферблата под всем остальным
+  if ((s.dialFaceA || 0) > 0) { ctx.globalAlpha = Math.min(1, s.dialFaceA / 100); ctx.fillStyle = s.dialFace || '#1e293b'; ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
   let sec = Math.max(0, Math.min(60, data.dialSec || 0)), down = !!data.dialDown;
   // «как секундная стрелка»: всегда по часовой от начала к концу — в обратном отсчёте показываем прошедшее в минуте
   if (down && (s.dialDir || 'cw') === 'cw') { sec = (60 - sec) % 60; down = false; }
@@ -2417,6 +2927,8 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
   const line = (a, r0, r1) => { const [x0, y0] = P(a, r0), [x1, y1] = P(a, r1); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
   const dot = (a, r, rr) => { const [x, y] = P(a, r); ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.fill(); };
   ctx.lineCap = 'round';
+  if (kind.startsWith('h_') && !data.handsOk) { c.style.display = 'none'; return; }
+  if (kind.startsWith('h_')) { drawHands(ctx, kind, data, s, R, col, now); ctx.shadowBlur = 0; ctx.globalAlpha = 1; return; }
   if (kind === 'dots') {
     ctx.fillStyle = col; ctx.globalAlpha = 0.9; glow(R * 0.04); ctx.beginPath();
     for (let i = 0; i < 12; i++) { const [x, y] = P(ang(i * 5), R * 0.95); ctx.moveTo(x + R * 0.028, y); ctx.arc(x, y, R * 0.028, 0, 6.283); }
@@ -2434,7 +2946,7 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
     if (sec > 0.01) { ctx.strokeStyle = col; glow(R * 0.08); ctx.beginPath(); ctx.arc(cx, cy, R - w, ang(0), ang(sec)); ctx.stroke(); }
   } else if (kind === 'classic' || kind === 'numbers') {
     for (const big of [false, true]) {
-      ctx.strokeStyle = big ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.3)';
+      ctx.strokeStyle = big ? INK(0.75) : INK(0.3);
       ctx.lineWidth = big ? R * 0.022 : R * 0.008;
       ctx.beginPath();
       for (let i = 0; i < 60; i++) {
@@ -2445,14 +2957,14 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
       ctx.stroke();
     }
     if (kind === 'numbers') {
-      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = `600 ${R * 0.085}px Inter, 'Segoe UI', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = INK(0.8); ctx.font = `600 ${R * 0.085}px Inter, 'Segoe UI', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let i = 1; i <= 12; i++) { const [x, y] = P(ang(i * 5), R * 0.74); ctx.fillText(String(i * 5), x, y); }
     }
     const a = ang(sec), r0 = kind === 'numbers' ? 0.84 : 0.66;
     ctx.strokeStyle = col; ctx.lineWidth = R * 0.022; glow(R * 0.06); line(a, R * r0, R * 0.99);
     ctx.fillStyle = col; dot(a, R * r0, R * 0.03);
   } else if (kind === 'minimal' || kind === 'comet') {
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = Math.max(1, R * 0.008);
+    ctx.strokeStyle = INK(0.16); ctx.lineWidth = Math.max(1, R * 0.008);
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.93, 0, 6.283); ctx.stroke();
     if (kind === 'comet') {
       // хвост — дуга с затуханием за головой
@@ -2472,7 +2984,7 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
     }
   } else if (kind === 'neon') {
     for (const on of [false, true]) for (const big of [false, true]) {
-      ctx.strokeStyle = on ? col : 'rgba(255,255,255,0.08)'; ctx.lineWidth = R * (big ? 0.026 : 0.018); glow(on ? R * 0.07 : 0);
+      ctx.strokeStyle = on ? col : INK(0.08); ctx.lineWidth = R * (big ? 0.026 : 0.018); glow(on ? R * 0.07 : 0);
       ctx.beginPath();
       for (let i = 0; i < 60; i++) {
         if ((i < lit) !== on || (i % 5 === 0) !== big) continue;
@@ -2491,7 +3003,7 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
       if (f > 0) { ctx.strokeStyle = col; glow(R * 0.06); ctx.beginPath(); ctx.arc(cx, cy, R - w, a0, a0 + (a1 - a0) * f); ctx.stroke(); }
     }
   } else if (kind === 'pie') {
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = Math.max(1, R * 0.01);
+    ctx.strokeStyle = INK(0.18); ctx.lineWidth = Math.max(1, R * 0.01);
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, 6.283); ctx.stroke();
     if (sec > 0.01) {
       ctx.globalAlpha = 0.22; ctx.fillStyle = col;
@@ -2500,7 +3012,7 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
       ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, ang(0), ang(sec)); ctx.stroke();
     }
   } else if (kind === 'radar') {
-    for (const r of [0.35, 0.65, 0.95]) { ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = Math.max(1, R * 0.006); ctx.beginPath(); ctx.arc(cx, cy, R * r, 0, 6.283); ctx.stroke(); }
+    for (const r of [0.35, 0.65, 0.95]) { ctx.strokeStyle = INK(0.12); ctx.lineWidth = Math.max(1, R * 0.006); ctx.beginPath(); ctx.arc(cx, cy, R * r, 0, 6.283); ctx.stroke(); }
     const a = ang(sec), span = Math.PI * 0.5, n = 30;
     for (let k = 0; k < n; k++) {
       const a1 = down ? a + span * k / n : a - span * k / n, a2 = down ? a + span * (k + 1) / n : a - span * (k + 1) / n;
@@ -2510,6 +3022,86 @@ function drawDial(st, data, s, Dsize, xPct, yPct, scaleX, scaleY, now) {
     ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = R * 0.016; glow(R * 0.08); line(a, 0, R * 0.95);
   }
   ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+}
+
+// Часы со стрелками: часовая, минутная, секундная. Показывают текущее время или время таймера.
+function drawHands(ctx, kind, data, s, R, col, now) {
+  const cx = R, cy = R, INKS = (s.dialInk || '#ffffff').toLowerCase() === '#ffffff' ? '#e8d6a8' : s.dialInk;
+  let ms;
+  // прямой отсчёт — время отсчёта, режим «Часы» — текущее время
+  if (data.dialMs != null) ms = Math.max(0, data.dialMs);
+  else { const d = new Date(now); ms = ((d.getHours() * 60 + d.getMinutes()) * 60 + d.getSeconds()) * 1000 + d.getMilliseconds(); }
+  const sec = (ms / 1000) % 60, min = (ms / 60000) % 60, hr = (ms / 3600000) % 12;
+  const A = (f) => -Math.PI / 2 + f * Math.PI * 2;
+  const P = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  const hand = (a, back, len, w, color, blur) => {
+    const [x0, y0] = P(a + Math.PI, back), [x1, y1] = P(a, len);
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.shadowColor = color; ctx.shadowBlur = blur || 0;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  };
+  const ticks = (rIn5, rIn1, rOut, w5, w1, c5, c1, onlyQuarter) => {
+    for (const big of [false, true]) {
+      if (!big && rIn1 == null) continue;
+      ctx.strokeStyle = big ? c5 : c1; ctx.lineWidth = big ? w5 : w1; ctx.lineCap = kind === 'h_station' ? 'butt' : 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 60; i++) {
+        if ((i % 5 === 0) !== big) continue;
+        if (onlyQuarter && i % 15) continue;
+        const [x0, y0] = P(A(i / 60), R * (big ? rIn5 : rIn1)), [x1, y1] = P(A(i / 60), R * rOut);
+        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      }
+      ctx.stroke();
+    }
+    ctx.lineCap = 'round';
+  };
+  const W = INK(0.85);
+  if (kind === 'h_classic') {
+    ctx.strokeStyle = INK(0.25); ctx.lineWidth = R * 0.012; ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, 6.283); ctx.stroke();
+    ticks(0.8, 0.88, 0.93, R * 0.028, R * 0.008, W, INK(0.35));
+    hand(A(hr / 12), R * 0.08, R * 0.5, R * 0.05, W);
+    hand(A(min / 60), R * 0.1, R * 0.76, R * 0.03, W);
+    hand(A(sec / 60), R * 0.16, R * 0.86, R * 0.012, col, R * 0.05);
+    ctx.shadowBlur = 0; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, R * 0.035, 0, 6.283); ctx.fill();
+  } else if (kind === 'h_roman') {
+    ctx.strokeStyle = INK(0.3); ctx.lineWidth = R * 0.01;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, 6.283); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, R * 0.93, 0, 6.283); ctx.stroke();
+    ticks(0.93, 0.93, 0.97, R * 0.012, R * 0.006, W, INK(0.4));
+    const RN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    ctx.fillStyle = W; ctx.font = `500 ${R * 0.11}px Georgia, 'Times New Roman', serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < 12; i++) { const [x, y] = P(A(i / 12), R * 0.8); ctx.fillText(RN[i], x, y); }
+    hand(A(hr / 12), R * 0.06, R * 0.5, R * 0.035, INKS);
+    hand(A(min / 60), R * 0.08, R * 0.72, R * 0.022, INKS);
+    hand(A(sec / 60), R * 0.14, R * 0.84, R * 0.008, col, R * 0.04);
+    ctx.shadowBlur = 0; ctx.fillStyle = INKS; ctx.beginPath(); ctx.arc(cx, cy, R * 0.03, 0, 6.283); ctx.fill();
+  } else if (kind === 'h_station') {
+    // как вокзальные часы: светлый круг, чёрные прямоугольные стрелки, красная секундная с кружком
+    // циферблат полупрозрачный, чтобы цифры таймера поверх читались
+    ctx.fillStyle = INK(0.1); ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = INK(0.5); ctx.lineWidth = R * 0.012; ctx.stroke();
+    ticks(0.74, 0.88, 0.92, R * 0.05, R * 0.016, INK(0.85), INK(0.55));
+    ctx.lineCap = 'butt';
+    hand(A(hr / 12), R * 0.14, R * 0.56, R * 0.075, INK(0.8));
+    hand(A(min / 60), R * 0.14, R * 0.86, R * 0.06, INK(0.8));
+    ctx.lineCap = 'round';
+    const sa = A(sec / 60);
+    hand(sa, R * 0.22, R * 0.6, R * 0.018, '#d0171d');
+    const [sx, sy] = P(sa, R * 0.62); ctx.fillStyle = '#d0171d'; ctx.beginPath(); ctx.arc(sx, sy, R * 0.07, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.03, 0, 6.283); ctx.fill();
+  } else if (kind === 'h_minimal') {
+    ticks(0.88, null, 0.95, R * 0.02, 0, INK(0.55), '', true);
+    hand(A(hr / 12), 0, R * 0.48, R * 0.022, W);
+    hand(A(min / 60), 0, R * 0.74, R * 0.014, W);
+    const [sx, sy] = P(A(sec / 60), R * 0.85); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = R * 0.06;
+    ctx.beginPath(); ctx.arc(sx, sy, R * 0.028, 0, 6.283); ctx.fill();
+  } else if (kind === 'h_neon') {
+    ctx.strokeStyle = col; ctx.lineWidth = R * 0.02; ctx.shadowColor = col; ctx.shadowBlur = R * 0.08;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.95, 0, 6.283); ctx.stroke();
+    ctx.shadowBlur = R * 0.05; ticks(0.82, 0.88, 0.9, R * 0.03, R * 0.01, col, INK(0.18));
+    hand(A(hr / 12), 0, R * 0.48, R * 0.04, col, R * 0.08);
+    hand(A(min / 60), 0, R * 0.72, R * 0.028, col, R * 0.08);
+    hand(A(sec / 60), R * 0.12, R * 0.86, R * 0.012, INK(1), R * 0.1);
+  }
+  ctx.shadowBlur = 0;
 }
 
 // ======================= ВИДЕОВЫХОД — как в плеере VLP =======================
@@ -2821,10 +3413,6 @@ function tick() {
     broadcastState();
   }
 
-  if (state.mode === 'newyear' && state.settings.beep && !isOutputWindow) {
-    const y = new Date(nowMs).getFullYear(), since = nowMs - new Date(y, 0, 1).getTime();
-    if (since >= 0 && since < 3000 && nyBeepYear !== y) { nyBeepYear = y; playBeepSound(); setTimeout(playBeepSound, 700); setTimeout(playBeepSound, 1400); }
-  }
 
   if (state.running && !state.beeped && state.settings.beep) {
     const elapsed = state.elapsedBeforeRunMs + (nowMs - (state.startTimestamp || nowMs));
@@ -2842,6 +3430,11 @@ function tick() {
   }
 
   const displayData = computeDisplayData(nowMs);
+  // событие наступило (в том числе на репетиции) — три сигнала, если включён звук
+  if (!isOutputWindow && isEvMode(state.mode)) {
+    if (displayData.nyPhase === 'party' && lastEvPhase === 'count' && state.settings.beep) { playBeepSound(); setTimeout(playBeepSound, 700); setTimeout(playBeepSound, 1400); }
+    lastEvPhase = displayData.nyPhase === 'final' ? 'count' : displayData.nyPhase;
+  }
   if (miniStage) renderStage(miniStage, displayData, nowMs);
   if (fullStage) renderStage(fullStage, displayData, nowMs);
 
@@ -3007,6 +3600,7 @@ async function runUpdate() {
 
   const fullHost = document.getElementById('fullscreen-output');
   fullStage = createStageDOM(fullHost, false);
+  if (!isOutputWindow) renderPresets();
 
   if (isOutputWindow) {
     document.body.classList.add('output-mode');
